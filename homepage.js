@@ -1,11 +1,17 @@
+// BES - SAFE RESET BES, SA TAAS BES DAPAT BES!
+if(location.search.includes('reset=1')){
+  localStorage.removeItem('safehaven_db');
+  localStorage.removeItem('safehaven_session');
+  location.replace(location.pathname);
+}
 const fmt = n => '₱' + (n/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const uid = () => 'SH' + Date.now().toString().slice(-8) + Math.floor(Math.random()*90+10);
-let DB = JSON.parse(localStorage.getItem('safehaven_db')||'null');
-if(!DB){
- DB={users:[{id:'SH1001',name:'Demo User',email:'demo@safehaven.ph',pass:'123456',handle:'@demo',mobile:'0917-123-4567',pin:'1234',verified:true,balance:1250000}],
- contacts:[{id:'SH2002',name:'Maria Santos',handle:'@maria',email:'maria@gmail.com'},{id:'SH2003',name:'Juan Dela Cruz',handle:'@juan',email:'juan@gmail.com'},{id:'SH2004',name:'Ana Reyes',handle:'@ana',email:'ana@gmail.com'}],
- txs:[{id:'SH-TX-88421',type:'Receive',from:'Maria Santos',amount:150000,fee:0,date:new Date().toISOString(),status:'Completed'},{id:'SH-TX-88420',type:'Cash In',from:'BPI Bank',amount:500000,fee:1000,date:new Date(Date.now()-86400000).toISOString(),status:'Completed'},{id:'SH-TX-88419',type:'Send',from:'Juan Dela Cruz',amount:-25000,fee:500,date:new Date(Date.now()-172800000).toISOString(),status:'Completed'},{id:'SH-TX-88418',type:'Cash Out',from:'GCash / Bank',amount:-100000,fee:1500,date:new Date(Date.now()-259200000).toISOString(),status:'Pending'}]};
- localStorage.setItem('safehaven_db',JSON.stringify(DB));
+// BES - SAFE LOAD BES, KAHIT BES SIRANG DB BES, HINDI BES MAG-BLANK BES!
+let DB = null;
+try{ DB = JSON.parse(localStorage.getItem('safehaven_db')||'null'); }catch(e){ DB = null; }
+if(!DB || !DB.users){
+  DB={users:[{id:'SH1001',name:'Demo User',email:'demo@safehaven.ph',pass:'123456',handle:'@demo',mobile:'0917-123-4567',pin:'1234',verified:true,balance:1250000}], contacts:[{id:'SH2002',name:'Maria Santos',handle:'@maria',email:'maria@gmail.com'},{id:'SH2003',name:'Juan Dela Cruz',handle:'@juan',email:'juan@gmail.com'},{id:'SH2004',name:'Ana Reyes',handle:'@ana',email:'ana@gmail.com'}], txs:[{id:'SH-TX-88421',type:'Receive',from:'Maria Santos',amount:150000,fee:0,date:new Date().toISOString(),status:'Completed'},{id:'SH-TX-88420',type:'Cash In',from:'BPI Bank',amount:500000,fee:1000,date:new Date(Date.now()-86400000).toISOString(),status:'Completed'},{id:'SH-TX-88419',type:'Send',from:'Juan Dela Cruz',amount:-25000,fee:500,date:new Date(Date.now()-172800000).toISOString(),status:'Completed'},{id:'SH-TX-88418',type:'Cash Out',from:'GCash / Bank',amount:-100000,fee:1500,date:new Date(Date.now()-259200000).toISOString(),status:'Pending'}]};
+  localStorage.setItem('safehaven_db',JSON.stringify(DB));
 }
 let current = JSON.parse(localStorage.getItem('safehaven_session')||'null');
 let view='home', filterType='All', searchQ='';
@@ -18,9 +24,7 @@ function openModal(html){document.getElementById('sheet').innerHTML=html; docume
 function closeModal(){document.getElementById('modal').classList.remove('open')}
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal') closeModal()});
 
-function render(){
- const app=document.getElementById('app');
- if(!current){ app.innerHTML=authHTML(); return; }
+function render(){ const app=document.getElementById('app'); if(!current){ app.innerHTML=authHTML(); return; } const u=getUser(); if(!u){ current=null; save(); app.innerHTML=authHTML(); return; }
  const u=getUser();
  let main='';
  if(view==='home') main=homeHTML(u);
@@ -117,11 +121,4 @@ if(snowWrap){
     s.style.opacity = (0.6 + Math.random()*0.4);
     snowWrap.appendChild(s);
   }
-}
-// Bes, pang-clean bes ng database bes - type mo bes lang bes sa address bar bes ?reset=1 bes!
-if(location.search.includes('reset=1')){
-  localStorage.removeItem('safehaven_db');
-  localStorage.removeItem('safehaven_session');
-  alert('Database cleaned na bes! Back to Demo User lang bes!');
-  location.href = location.pathname;
 }

@@ -39,19 +39,24 @@ function render(){
 function authHTML(){return `<div class="auth"><div class="auth-logo"><img src="logo.png" onerror="this.style.display='none';this.parentNode.textContent='SH'"></div><h1>SafeHaven</h1><p>Your Money Has A Safe Home</p><div style="text-align:left"><label>Email</label><input id="email" placeholder="demo@safehaven.ph" value="demo@safehaven.ph"><label>Password</label><input id="pass" type="password" placeholder="123456" value="123456"><div class="error" id="authErr"></div><button class="btn" onclick="doLogin()">Log In</button><button class="btn btn-ghost" onclick="showRegister()">Create Account</button><p style="text-align:center;margin-top:14px">Demo: demo@safehaven.ph / 123456 • PIN: 1234</p></div></div>`}
 function showRegister(){document.getElementById('app').innerHTML=`<div class="auth"><h1>Create Account</h1><p>Join SafeHaven in seconds</p><div style="text-align:left"><label>Full Name</label><input id="rname" placeholder="Juan Dela Cruz"><label>Email</label><input id="remail" placeholder="you@email.com"><label>Handle</label><input id="rhandle" placeholder="@juan"><label>Password</label><input id="rpass" type="password" placeholder="6+ characters"><label>4-digit PIN</label><input id="rpin" placeholder="1234" maxlength="4" inputmode="numeric"><div class="error" id="authErr"></div><button class="btn" onclick="doRegister()">Register & Log In</button><button class="btn btn-ghost" onclick="render()">Back to Login</button></div></div>`}
 function doLogin(){
-  let e=document.getElementById('email').value.trim().toLowerCase(), p=document.getElementById('pass').value;
-  let u=DB.users.find(x=>x.email.toLowerCase()===e&&x.pass===p);
-  if(!u){showErr('authErr','Invalid email or password. Check mo bes kung same email bes yung ni-register mo bes! Saved users: '+DB.users.length);return;}
+  let e=document.getElementById('email').value.trim().toLowerCase(), p=document.getElementById('pass').value.trim();
+  let u=DB.users.find(x=>x.email.toLowerCase().trim()===e && String(x.pass).trim()===p);
+  if(!u){
+    let found = DB.users.find(x=>x.email.toLowerCase().trim()===e);
+    if(found){ showErr('authErr','Mali bes yung password bes! Yung email bes mo bes, meron bes na bes! Try mo bes ulit bes yung password bes mo bes!'); }
+    else{ showErr('authErr','Wala bes yung email bes na yan bes dito bes! Mag-Register ka bes muna bes! Naka-save bes dito bes: '+DB.users.map(x=>x.email).join(', ')); }
+    return;
+  }
   const authBox = document.querySelector('.auth');
   if(authBox){ authBox.classList.add('login-success'); document.body.classList.add('login-done'); }
   current={id:u.id}; save(); view='home';
   setTimeout(() => { render(); document.body.classList.remove('login-done'); }, 1500);
 }
 function doRegister(){
-  let n=document.getElementById('rname').value.trim(), e=document.getElementById('remail').value.trim().toLowerCase(), h=document.getElementById('rhandle').value.trim(), p=document.getElementById('rpass').value, pin=document.getElementById('rpin').value.trim();
+  let n=document.getElementById('rname').value.trim(), e=document.getElementById('remail').value.trim().toLowerCase(), h=document.getElementById('rhandle').value.trim(), p=document.getElementById('rpass').value.trim(), pin=document.getElementById('rpin').value.trim();
   if(!n||!e||!p||p.length<6){showErr('authErr','Please fill name, valid email and 6+ char password.');return;}
   if(!/^\d{4,6}$/.test(pin)){showErr('authErr','PIN must be 4-6 digits.');return;}
-  if(DB.users.find(x=>x.email.toLowerCase()===e)){ showErr('authErr','May account ka na bes! Mag-Log In ka na lang bes!'); return; }
+  if(DB.users.find(x=>x.email.toLowerCase().trim()===e)){ showErr('authErr','May account ka na bes! Mag-Log In ka na lang bes! Email mo bes: '+e); return; }
   let u={id:uid(),name:n,email:e,handle:h||'@'+n.split(' ')[0].toLowerCase(),mobile:'',pin,verified:false,balance:0};
   DB.users.push(u);
   DB.txs.unshift({id:'SH-TX-WELCOME',type:'Receive',from:'SafeHaven Welcome',amount:0,fee:0,date:new Date().toISOString(),status:'Completed'});

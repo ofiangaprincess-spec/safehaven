@@ -1,3 +1,4 @@
+window.alert = function(){};
 if(location.search.includes('reset=1')){ localStorage.removeItem('safehaven_db'); localStorage.removeItem('safehaven_session'); location.replace(location.pathname); }
 const fmt = n => '₱' + (n/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const uid = () => 'SH' + Date.now().toString().slice(-8) + Math.floor(Math.random()*90+10);

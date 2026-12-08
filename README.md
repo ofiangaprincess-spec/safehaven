@@ -43,7 +43,7 @@ safehaven/
 1. Clone:
    ```bash
    git clone https://github.com/ofiangaprincess-spec/safehaven.git
-```cd safehaven
+``` cd safehaven
 ## Test Accounts
 
 Email: demo@safehaven.ph

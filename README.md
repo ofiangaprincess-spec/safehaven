@@ -1,10 +1,11 @@
-# SafeHaven - Where Security Meets Simplicity
+# SafeHaven - Your Money Has A Safe Home
 
 SafeHaven is a mobile-first digital wallet demo. Users can register, log in, check balance, cash in, send money P2P, receive money, cash out, and view transaction history with accurate balances.
 
-> Note: This is a front-end school project demo. No real backend, no real money. All data is simulated and stored in the browser's `localStorage`.
+Note: This is a front-end school project demo. No real backend, no real money. All data is simulated and stored in the browser's localStorage.
 
-**Live Demo:** https://ofiangaprincess-spec.github.io/safehaven/
+
+Live Demo: https://ofiangaprincess-spec.github.io/safehaven/
 
 ## Features
 - Auth: Register, Log In, Log Out, Forgot Password (verified by PIN)
@@ -18,10 +19,37 @@ SafeHaven is a mobile-first digital wallet demo. Users can register, log in, che
 - Profile: Edit display name, mobile, handle
 
 ## Tech Stack
-- HTML - `index.html` (app shell, modal)
-- CSS - `homepage.css` (mobile-first, responsive to desktop)
-- JavaScript - `homepage.js` (all wallet logic)
-- Storage: Browser `localStorage` - simulates server persistence for demo
+- HTML - index.html (app shell, modal)
+- CSS - homepage.css (mobile-first, responsive to desktop)
+- JavaScript - homepage.js (all wallet logic)
+- Storage: Browser localStorage - simulates server persistence for demo
 - No build step, no backend, no dependencies
 
 ## Project Structure
+safehaven/
+├── index.html
+├── homepage.css
+├── homepage.js
+├── logo.png
+└── README.md
+## Setup - How To Run
+
+### Option 1: Live Demo
+1. Open: https://ofiangaprincess-spec.github.io/safehaven/
+2. Use a test account below.
+3. Hard refresh if you see old code: Ctrl + Shift + R
+
+### Option 2: Run Locally
+1. Clone:
+   ```bash
+   git clone https://github.com/ofiangaprincess-spec/safehaven.git
+```cd safehaven
+## Test Accounts
+
+Email: demo@safehaven.ph
+Password: 123456
+PIN: 1234
+## Test Flows
+1. Cash In - Log in, Cash In 500
+2. Send - Send 100 to Maria
+3. Cash Out - Cash Out 100 to GCash, PIN 1234

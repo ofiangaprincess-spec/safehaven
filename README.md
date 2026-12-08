@@ -1,4 +1,4 @@
-# SafeHaven - Your Money Has A Safe Home
+# SafeHaven - Where Security Meets Simplicity
 
 SafeHaven is a mobile-first digital wallet demo. Users can register, log in, check balance, cash in, send money P2P, receive money, cash out, and view transaction history with accurate balances.
 

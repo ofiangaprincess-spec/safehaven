@@ -1,4 +1,4 @@
-window.alert = function(){};
+
 if(location.search.includes('reset=1')){ localStorage.removeItem('safehaven_db'); localStorage.removeItem('safehaven_session'); location.replace(location.pathname); }
 const fmt = n => '₱' + (n/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const uid = () => 'SH' + Date.now().toString().slice(-8) + Math.floor(Math.random()*90+10);
@@ -42,20 +42,7 @@ function resetPass(){
   document.getElementById('pass').value='123456';
 }
 function showRegister(){document.getElementById('app').innerHTML=`<div class="auth"><h1>Create Account</h1><p>Join SafeHaven in seconds</p><div style="text-align:left"><label>Full Name</label><input id="rname" placeholder="Juan Dela Cruz"><label>Email</label><input id="remail" placeholder="you@email.com"><label>Handle</label><input id="rhandle" placeholder="@juan"><label>Password</label><input id="rpass" type="password" placeholder="6+ characters"><label>4-digit PIN</label><input id="rpin" placeholder="1234" maxlength="4" inputmode="numeric"><div class="error" id="authErr"></div><button class="btn" onclick="doRegister()">Register & Log In</button><button class="btn btn-ghost" onclick="render()">Back to Login</button></div></div>`}
-function doLogin(){
-  let e=document.getElementById('email').value.trim().toLowerCase(), p=document.getElementById('pass').value.trim();
-  let u=DB.users.find(x=>x.email.toLowerCase().trim()===e && String(x.pass).trim()===p);
-  if(!u){
-    let found = DB.users.find(x=>x.email.toLowerCase().trim()===e);
-    if(found){ showErr('authErr','Mali bes yung password bes! Yung email bes mo bes, meron bes na bes! Try mo bes ulit bes yung password bes mo bes!'); }
-    else{ showErr('authErr','Wala bes yung email bes na yan bes dito bes! Mag-Register ka bes muna bes! Naka-save bes dito bes: '+DB.users.map(x=>x.email).join(', ')); }
-    return;
-  }
-  const authBox = document.querySelector('.auth');
-  if(authBox){ authBox.classList.add('login-success'); document.body.classList.add('login-done'); }
-  current={id:u.id}; save(); view='home';
-  setTimeout(() => { render(); document.body.classList.remove('login-done'); }, 1500);
-}
+function doLogin(){ let e=document.getElementById('email').value.trim().toLowerCase(), p=document.getElementById('pass').value.trim(); let u=DB.users.find(x=>x.email.toLowerCase().trim()===e && String(x.pass).trim()===p); if(!u){ showErr('authErr','Incorrect username or password. Please try again.'); return; } const authBox = document.querySelector('.auth'); if(authBox){ authBox.classList.add('login-success'); document.body.classList.add('login-done'); } current={id:u.id}; save(); view='home'; setTimeout(() => { render(); document.body.classList.remove('login-done'); }, 1500); }
 function doRegister(){
   let n=document.getElementById('rname').value.trim(), e=document.getElementById('remail').value.trim().toLowerCase(), h=document.getElementById('rhandle').value.trim(), p=document.getElementById('rpass').value.trim(), pin=document.getElementById('rpin').value.trim();
   if(!n||!e||!p||p.length<6){showErr('authErr','Please fill name, valid email and 6+ char password.');return;}

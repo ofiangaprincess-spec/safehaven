@@ -15,10 +15,38 @@ body::before{
   content:"";
   position:fixed;
   inset:0;
-  background-image: url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png');
+  background-image:
+    url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png'),
+    url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png'),
+    url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png'),
+    url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png'), url('logo.png');
   background-repeat:no-repeat;
-  background-size: 380px, 220px, 260px, 180px, 150px, 300px;
-  background-position: -130px 50%, right -60px top 40px, right -70px bottom -40px, 50% -60px, 50% 105%, 50% 50%;
+  background-size:
+    380px, 220px, 260px, 180px, 150px,
+    300px, 200px, 170px, 140px, 190px,
+    160px, 210px, 130px, 240px, 170px,
+    190px, 150px, 230px, 120px, 200px;
+  background-position:
+    -130px 50%,
+    right -60px top 40px,
+    right -70px bottom -40px,
+    50% -60px,
+    50% 105%,
+    50% 50%,
+    left -40px top 20px,
+    right -30px top 50%,
+    left -30px bottom 20px,
+    right 30px top 120px,
+    left 20% top 15%,
+    right 15% top 30%,
+    left 10% bottom 15%,
+    right 10% bottom 20%,
+    left 35% top 5%,
+    right 35% bottom 5%,
+    left 5% top 70%,
+    right 5% top 75%,
+    left 45% bottom 10%,
+    right 45% top 10%;
   opacity:0.08;
   pointer-events:none;
   z-index:0;
@@ -159,8 +187,7 @@ mask-composite: exclude;
 .navbtn{background:none;padding:8px;font-size:11px;color:var(--muted)}
 .navbtn.active{color:var(--blue);font-weight:800}
 .navbtn i{font-size:20px;display:block}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
-.modal.open{display:flex}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:999}.modal.open{display:flex}
 .sheet{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px;max-height:88vh;overflow:auto}
 .row{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;border-bottom:1px dashed #f1f5f9}
 .pin-box{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
@@ -191,4 +218,23 @@ mask-composite: exclude;
   10%{ opacity:1 }
   90%{ opacity:1 }
   100%{ transform:translateY(110vh) translateX(50px) rotate(360deg); opacity:0 }
+}
+#loginLogo { display: block; width: 82px; }
+.powered-in-gap { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) skewX(-12deg); font-size: 12px; font-style: italic; font-weight: 900; letter-spacing: 0.5px; white-space: nowrap; color: black; background: white; padding: 1px 4px; z-index: 10; }.logo-wrap {
+  position: fixed;
+  bottom: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto;
+  background: white;
+  padding: 4px 8px;
+  border-radius: 20px;
+  z-index: 100;
+}
+.logo-wrap { position: fixed; bottom: 75px; left: 50%; transform: translateX(-50%); display: flex; justify-content: center; width: fit-content; margin: 0 auto; background: white; padding: 4px 8px; border-radius: 20px; z-index: 1; }
+body:has(.modal.open) .logo-wrap {
+  display: none !important;
 }

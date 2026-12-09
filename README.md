@@ -32,6 +32,17 @@ safehaven/
 ├── homepage.js
 ├── logo.png
 └── README.md
+## Data Schema (localStorage)
+
+**User Object:**
+- name, email, password, pin, mobile, handle
+- walletId (e.g. SH-123456), balance (in cents), verified
+
+**Transaction Object:**
+- id (e.g. TXN-001), type (Send / Receive / Cash In / Cash Out)
+- from, amount (in cents), fee (in cents), status (Completed / Pending), date
+
+**Storage Key:** `safehaven_db` in localStorage
 ## Setup - How To Run
 
 ### Option 1: Live Demo
@@ -49,7 +60,11 @@ safehaven/
 Email: demo@safehaven.ph
 Password: 123456
 PIN: 1234
-## Test Flows
-1. Cash In - Log in, Cash In 500
-2. Send - Send 100 to Maria
-3. Cash Out - Cash Out 100 to GCash, PIN 1234
+## Test Flows (Use demo@safehaven.ph / 123456 / PIN 1234)
+1. Cash In - Log in > Cash In > ₱500 via BPI Bank (Free) > Check balance +₱500
+2. Send - Send > Send ₱100 to Maria Santos > Review > PIN 1234 > Check balance -₱100
+3. Receive - History > Check +₱1,500 from Maria Santos
+4. Cash Out - Cash Out > ₱100 to GCash > PIN 1234 > Status: Pending
+5. History Filter - History > Try Filter: Type (Cash Out), Status (Pending), Date (Today)
+6. Receipt - Click any transaction > View full receipt
+7. Profile - Edit display name / handle

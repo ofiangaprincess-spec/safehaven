@@ -187,7 +187,7 @@ mask-composite: exclude;
 .row{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;border-bottom:1px dashed #f1f5f9}
 .pin-box{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
 .pin-box input{text-align:center;font-size:22px;font-weight:800}
-.qr{width:190px;min-height:250px;height:auto;margin:14px auto;background:#fff;border:2px solid #0f172a;border-radius:12px;display:block;font-size:12px;text-align:center;padding:12px}
+.qr{width:170px;height:170px;margin:14px auto;background:#fff;border:2px solid #0f172a;border-radius:12px;display:grid;place-items:center;font-size:12px;text-align:center;padding:10px}
 .chip{display:inline-block;padding:6px 12px;border-radius:999px;background:#eff6ff;color:var(--blue);font-size:12px;font-weight:700;margin:4px 4px 0 0;cursor:pointer}
 .filterbar{display:flex;gap:8px;overflow:auto;padding:8px 0}
 .filterbar button{white-space:nowrap;padding:8px 14px;border-radius:999px;background:#f1f5f9;font-weight:700}

@@ -1,7 +1,6 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 :root{--blue:#2563eb;--teal:#14b8a6;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--danger:#ef4444;--success:#16a34a}
 
-/* ===== LABAS BES - PLAIN NA LANG BES, WALANG NAG-IIBA BES ===== */
 body{
   background:#f1f5f9;
   color:var(--text);
@@ -10,7 +9,6 @@ body{
   min-height:100vh;
 }
 
-/* ===== 20 NA FAINTED LOGO BES SA LABAS BES - STEADY LANG BES ===== */
 body::before{
   content:"";
   position:fixed;
@@ -53,7 +51,6 @@ body::before{
 }
 body::after{display:none}
 
-/* Pag nag-success bes, mawawala bes yung fainted logo bes sa labas bes */
 body.login-done::before{opacity:0 !important}
 
 button{cursor:pointer;border:0}
@@ -93,7 +90,6 @@ label{font-size:13px;font-weight:600;display:block;margin:14px 0 6px}
 .btn-ghost{background:#f1f5f9;color:var(--text)}
 .card{margin:14px 18px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 
-/* ===== LOGIN BOX BES ===== */
 .auth{
   padding:28px 22px;
   text-align:center;
@@ -135,7 +131,6 @@ mask-composite: exclude;
 .error{color:var(--danger);font-size:13px;margin-top:8px;text-align:left}
 .success{color:var(--success);font-size:13px;margin-top:8px}
 
-/* ===== PAG TAMA BES YUNG PASSCODE BES - LOGO LANG BES + FLASH BES ===== */
 .auth.login-success h1,
 .auth.login-success p,
 .auth.login-success label,
@@ -192,7 +187,7 @@ mask-composite: exclude;
 .row{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;border-bottom:1px dashed #f1f5f9}
 .pin-box{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
 .pin-box input{text-align:center;font-size:22px;font-weight:800}
-.qr{width:170px;height:170px;margin:14px auto;background:#fff;border:2px solid #0f172a;border-radius:12px;display:grid;place-items:center;font-size:12px;text-align:center;padding:10px}
+.qr{width:190px;min-height:250px;height:auto;margin:14px auto;background:#fff;border:2px solid #0f172a;border-radius:12px;display:block;font-size:12px;text-align:center;padding:12px}
 .chip{display:inline-block;padding:6px 12px;border-radius:999px;background:#eff6ff;color:var(--blue);font-size:12px;font-weight:700;margin:4px 4px 0 0;cursor:pointer}
 .filterbar{display:flex;gap:8px;overflow:auto;padding:8px 0}
 .filterbar button{white-space:nowrap;padding:8px 14px;border-radius:999px;background:#f1f5f9;font-weight:700}

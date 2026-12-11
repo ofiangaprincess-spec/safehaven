@@ -2,100 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SafeHaven - Where Security Meets Simplicity</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeHaven</title>
+<link rel="icon" type="image/png" href="logo.png">
 <link rel="stylesheet" href="homepage.css">
-<style>
-  *{box-sizing:border-box !important;}
-
-  /* WALANG SCROLLBAR */
-  html, body, .app, .app-wrap, .auth{
-    overflow:hidden !important;
-    scrollbar-width:none !important;
-    -ms-overflow-style:none !important;
-  }
-  ::-webkit-scrollbar{
-    display:none !important;
-    width:0 !important;
-    height:0 !important;
-  }
-
-  html, body{
-    margin:0;
-    padding:0;
-    height:100%;
-    width:100%;
-    background:#dbeafe;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    overflow:hidden !important;
-  }
-
-  .app-wrap{
-    width:100%;
-    height:100vh;
-    height:100dvh;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    position:relative;
-    overflow:hidden;
-    background:#dbeafe;
-  }
-
-  #app{
-    width:100%;
-    height:100%;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    overflow:hidden;
-    position:relative;
-    z-index:1;
-  }
-
-  /* MODAL PARA SA SEND / CASH IN / EDIT */
-  .modal{
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,0.45);
-    display:none;
-    align-items:flex-end;
-    justify-content:center;
-    z-index:100;
-  }
-  .modal.open{ display:flex; }
-  .sheet{
-    background:#fff;
-    width:100%;
-    max-width:580px;
-    max-height:85vh;
-    overflow-y:auto;
-    scrollbar-width:none;
-    border-radius:20px 20px 0 0;
-    padding:20px;
-    box-sizing:border-box;
-  }
-  .sheet::-webkit-scrollbar{ display:none; }
-</style>
 </head>
 <body>
-
+<div class="snow-wrap" id="snowWrap"></div>
 <div class="app-wrap">
-  <!-- WALA NA SI POWERED BY PMLO DITO BES -->
-  <div id="app"></div>
+  <div class="app" id="app"></div>
+  <div class="logo-wrap">
+  <img id="loginLogo" src="trademark.png" />
+  <span>Powered by PMLO</span>
 </div>
-
-<!-- MODAL -->
-<div class="modal" id="modal">
-  <div class="sheet" id="sheet"></div>
 </div>
-
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script src="data.js"></script>
 <script src="auth.js"></script>
-<script src="transactions.js"></script>
+<script src="wallet.js"></script>
 <script src="ui.js"></script>
-
 </body>
 </html>

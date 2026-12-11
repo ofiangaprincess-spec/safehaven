@@ -1,7 +1,111 @@
-window.alert = function(){};
-if(location.search.includes('reset=1')){ localStorage.removeItem('safehaven_db'); localStorage.removeItem('safehaven_session'); location.replace(location.pathname); }
-function resetPass(){ let e=document.getElementById('email').value.trim().toLowerCase(); let u=DB.users.find(x=>x.email.toLowerCase().trim()===e); if(!u){ showErr('authErr','That email does not exist! Please register first!'); return; } u.pass='123456'; save(); showErr('authErr','Ayos na bes! Password mo bes, 123456 na bes ulit bes! Mag-Log In ka bes na bes!'); document.getElementById('pass').value='123456'; }
-function showRegister(){document.getElementById('app').innerHTML=`<div class="auth"><h1>Create Account</h1><p>Join SafeHaven in seconds</p><div style="text-align:left"><label>Full Name</label><input id="rname" placeholder="Juan Dela Cruz"><label>Email</label><input id="remail" placeholder="you@email.com"><label>Handle</label><input id="rhandle" placeholder="@juan"><label>Password</label><input id="rpass" type="password" placeholder="6+ characters"><label>4-digit PIN</label><input id="rpin" placeholder="1234" maxlength="4" inputmode="numeric"><div class="error" id="authErr"></div><button class="btn" onclick="doRegister()">Register & Log In</button><button class="btn btn-ghost" onclick="render()">Back to Login</button></div></div>`}
-function doLogin(){ let e=document.getElementById('email').value.trim().toLowerCase(), p=document.getElementById('pass').value.trim(); let now = Date.now(); let unlockTime = lockedAccounts[e] || 0; if(now < unlockTime){ let left = Math.ceil((unlockTime - now)/1000); showErr('authErr','Your account is still locked! Please wait ' + left + ' seconds and try again!'); return; } let u=DB.users.find(x=>x.email.toLowerCase().trim()===e && String(x.pass).trim()===p); if(!u){ loginAttempts++; if(loginAttempts >= 3){ lockedAccounts[e] = Date.now() + 30000; localStorage.setItem('lockedAccounts', JSON.stringify(lockedAccounts)); loginAttempts = 0; showErr('authErr','You entered the wrong password 3 times! Your account is locked for 30 seconds! Please try again after 30 seconds!'); } else { showErr('authErr',"That email doesn't exist! Please register first!"); } return; } loginAttempts = 0; delete lockedAccounts[e]; localStorage.setItem('lockedAccounts', JSON.stringify(lockedAccounts)); let logo = document.getElementById('loginLogo'); if(logo){ logo.style.cssText = 'width:100%;height:350px;object-fit:cover;display:block;border:none;outline:none;box-shadow:none;filter:drop-shadow(0 0 12px #a855f7) drop-shadow(0 0 35px #3b82f6);animation:logoFlickerDramatic 2.8s ease-in-out infinite'; let st = document.createElement('style'); st.textContent = '@keyframes logoFlickerDramatic{0%{opacity:1;filter:drop-shadow(0 0 12px #a855f7) drop-shadow(0 0 35px #3b82f6)}15%{opacity:1;filter:drop-shadow(0 0 18px #a855f7) drop-shadow(0 0 50px #3b82f6)}25%{opacity:0.35;filter:drop-shadow(0 0 3px #a855f7) drop-shadow(0 0 8px #3b82f6)}35%{opacity:1;filter:drop-shadow(0 0 20px #a855f7) drop-shadow(0 0 55px #3b82f6)}45%{opacity:0.6;filter:drop-shadow(0 0 6px #a855f7) drop-shadow(0 0 15px #3b82f6)}55%{opacity:1;filter:drop-shadow(0 0 22px #a855f7) drop-shadow(0 0 65px #3b82f6)}68%{opacity:0.25;filter:drop-shadow(0 0 2px #a855f7) drop-shadow(0 0 6px #3b82f6)}78%{opacity:1;filter:drop-shadow(0 0 25px #a855f7) drop-shadow(0 0 70px #3b82f6)}88%{opacity:0.75;filter:drop-shadow(0 0 10px #a855f7) drop-shadow(0 0 25px #3b82f6)}100%{opacity:1;filter:drop-shadow(0 0 12px #a855f7) drop-shadow(0 0 35px #3b82f6)}}'; document.head.appendChild(st); } document.body.classList.add('login-done'); current={id:u.id}; save(); view='home'; setTimeout(() => { render(); document.body.classList.remove('login-done'); }, 1500); }
-function doRegister(){let n=document.getElementById('rname').value.trim(), e=document.getElementById('remail').value.trim().toLowerCase(), h=document.getElementById('rhandle').value.trim(), p=document.getElementById('rpass').value.trim(), pin=document.getElementById('rpin').value.trim(); if(!n||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)||!p||p.length<6){showErr('authErr','Please enter valid email, name and 6+ char password.');return;} if(!/^\d{4,6}$/.test(pin)){showErr('authErr','PIN must be 4-6 digits.');return;} if(DB.users.find(x=>x.email.toLowerCase().trim()===e)){ showErr('authErr','You already have an account. Please log in instead. Your email: '+e); return; }let u={id:uid(),name:n,email:e,handle:h||'@'+n.split(' ')[0].toLowerCase(),mobile:'',pin,verified:false,balance:0}; DB.users.push(u); DB.txs.unshift({id:'SH-TX-WELCOME',type:'Receive',from:'SafeHaven Welcome',amount:0,fee:0,date:new Date().toISOString(),status:'Completed'}); current={id:u.id}; save(); view='home'; render(); }
-function doLogout(){current=null; save(); view='home'; render();}
+function getUser(){ if(!current) return null; return DB.users.find(u=>u.id===current) || null; }
+function getUsername(u){ if(!u) return ''; if(u.username) return u.username; if(u.handle) return u.handle.replace('@',''); return u.name.toLowerCase().replace(/\s+/g,''); }
+function showErr(id,msg){ var el=document.getElementById(id); if(el){ el.textContent=msg; el.style.color='#ef4444'; el.style.textAlign='center'; el.style.fontSize='13px'; } }
+
+function doLogin(){
+  var emEl=document.getElementById('email') || document.getElementById('username');
+  var pwEl=document.getElementById('pass');
+  if(!emEl || !pwEl) return;
+  var em=emEl.value.trim().toLowerCase();
+  var pw=pwEl.value;
+  if(!em || !pw){ showErr('authErr','Please enter Email and Password!'); return; }
+  var u=DB.users.find(function(x){
+    return (x.email||'').toLowerCase()===em ||
+           (x.username||'').toLowerCase()===em ||
+           (x.handle||'').toLowerCase()==='@'+em ||
+           (x.name||'').toLowerCase()===em;
+  });
+  if(!u){ showErr('authErr','Account not found! Please create an account.'); return; }
+  if(u.password!==pw){ showErr('authErr','Wrong password!'); return; }
+  current=u.id; save(); render();
+}
+function doLogout(){ current=null; save(); render(); }
+function resetPass(){
+  var un=prompt('Enter your Email / Username:'); if(!un) return;
+  un=un.trim().toLowerCase();
+  var u=DB.users.find(function(x){ return (x.email||'').toLowerCase()===un || (x.username||'').toLowerCase()===un; });
+  if(!u){ alert('Account not found!'); return; }
+  var np=prompt('Enter new password (min 6 characters):');
+  if(!np || np.length<6){ alert('Password must be at least 6 characters!'); return; }
+  u.password=np; save(); alert('Password reset! You can now log in.'); render();
+}
+function showRegister(){
+  document.getElementById('app').innerHTML=`
+  <div style="background:#eef3fb; width:100%; max-width:580px; margin:0 auto; height:100%; overflow:hidden; padding:16px 24px 20px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; box-sizing:border-box;">
+    <img src="logo.png" style="position:absolute; top:10px; left:10px; width:56px; height:56px; object-fit:contain; opacity:0.20; pointer-events:none;">
+    <img src="logo.png" style="position:absolute; top:10px; right:10px; width:56px; height:56px; object-fit:contain; opacity:0.20; pointer-events:none; transform:rotate(20deg);">
+    <img src="logo.png" style="position:absolute; bottom:10px; left:12px; width:54px; height:54px; object-fit:contain; opacity:0.18; pointer-events:none; transform:rotate(10deg);">
+    <img src="logo.png" style="position:absolute; bottom:10px; right:12px; width:54px; height:54px; object-fit:contain; opacity:0.18; pointer-events:none; transform:rotate(-10deg);">
+    <h2 style="text-align:center; font-size:28px; font-weight:800; color:#0f172a; margin:0 0 4px 0; position:relative; z-index:1; width:100%; max-width:500px;">Create Account</h2>
+    <p style="text-align:center; font-size:15px; color:#64748b; margin:0 0 8px 0; position:relative; z-index:1; width:100%; max-width:500px;">Join SafeHaven in less than 1 minute.</p>
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Full Name *</label>
+    <input id="rName" placeholder="Juan Dela Cruz" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Email *</label>
+    <input id="rEmail" placeholder="juan@email.com" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Username *</label>
+    <input id="rUser" placeholder="juan123 - no spaces" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Mobile Number *</label>
+    <input id="rMobile" placeholder="0917-123-4567" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Password *</label>
+    <input id="rPass" type="password" placeholder="Minimum 6 characters" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Confirm Password *</label>
+    <input id="rPass2" type="password" placeholder="Repeat password" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">PIN *</label>
+    <input id="rPin" type="password" placeholder="4-digit PIN" maxlength="4" inputmode="numeric" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Confirm PIN *</label>
+    <input id="rPin2" type="password" placeholder="Repeat PIN" maxlength="4" inputmode="numeric" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
+
+    <div class="error" id="regErr" style="text-align:center; margin-top:6px; position:relative; z-index:1;"></div>
+    <button onclick="doRegister()" style="display:block; width:100%; max-width:500px; height:56px; margin:12px 0 0 0; font-size:19px; font-weight:700; color:#fff; background:linear-gradient(90deg,#2b6def 0%,#1fb6d6 100%); border:none; border-radius:16px; cursor:pointer; box-shadow:0 8px 20px rgba(43,109,239,0.28); position:relative; z-index:1; box-sizing:border-box;">Create Account</button>
+    <div onclick="render()" style="text-align:center; font-weight:700; font-size:17px; color:#0f172a; margin-top:12px; cursor:pointer; position:relative; z-index:1;">Back to Log In</div>
+  </div>`;
+}
+function doRegister(){
+  var n=document.getElementById('rName').value.trim();
+  var em=document.getElementById('rEmail').value.trim().toLowerCase();
+  var un=document.getElementById('rUser').value.trim().toLowerCase();
+  var mob=document.getElementById('rMobile').value.trim();
+  var p1=document.getElementById('rPass').value;
+  var p2=document.getElementById('rPass2').value;
+  var pin1=document.getElementById('rPin').value;
+  var pin2=document.getElementById('rPin2').value;
+  if(!n || !em || !un || !mob || !p1 || !p2 || !pin1 || !pin2){ showErr('regErr','Please fill in all fields!'); return; }
+  if(un.includes(' ')){ showErr('regErr','Username cannot have spaces!'); return; }
+  if(DB.users.find(function(x){ return (x.email||'').toLowerCase()===em || (x.username||'').toLowerCase()===un; })){ showErr('regErr','Email or Username already taken!'); return; }
+  if(p1.length<6){ showErr('regErr','Password must be at least 6 characters!'); return; }
+  if(p1!==p2){ showErr('regErr','Passwords do not match!'); return; }
+  if(pin1.length!==4 || !/^\d{4}$/.test(pin1)){ showErr('regErr','PIN must be exactly 4 digits!'); return; }
+  if(pin1!==pin2){ showErr('regErr','PINs do not match!'); return; }
+  var id='SH'+Math.floor(100000+Math.random()*900000);
+  DB.users.push({ id:id, name:n, email:em, username:un, handle:'@'+un, mobile:mob, password:p1, pin:pin1, balance:0, verified:false });
+  current=id; save(); render();
+}
+function showVerificationPage(){
+  var u=getUser();
+  document.getElementById('app').innerHTML=`
+  <div style="background:#eef3fb; height:100%; overflow:hidden; width:100%; padding:12px 24px 10px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+    <h2 style="text-align:center; font-size:28px; font-weight:800; color:#0f172a; margin:10px 0 6px 0;">Verify My Account</h2>
+    <p style="text-align:center; font-size:16px; color:#64748b; margin:0 0 16px 0;">Hi ${u?esc(u.name):''}, upload a valid ID to verify.</p>
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:18px; margin:10px 0 8px 0;">ID Type</label>
+    <select id="vType" style="display:block; width:100%; max-width:500px; height:60px; padding:0 18px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; font-size:17px;"><option>National ID</option><option>Driver's License</option><option>Passport</option><option>Student ID</option></select>
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:18px; margin:14px 0 8px 0;">ID Number</label>
+    <input id="vNum" placeholder="Enter ID number" style="display:block; width:100%; max-width:500px; height:60px; padding:0 22px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; font-size:17px;">
+    <div class="error" id="verErr" style="text-align:center;"></div>
+    <button onclick="doVerify()" style="display:block; width:100%; max-width:500px; height:64px; margin:18px 0 0 0; font-size:20px; font-weight:700; color:#fff; background:linear-gradient(90deg,#2b6def 0%,#1fb6d6 100%); border:none; border-radius:18px;">Submit Verification</button>
+    <div onclick="render()" style="text-align:center; font-weight:700; font-size:18px; margin-top:18px; cursor:pointer;">Back</div>
+  </div>`;
+}
+function doVerify(){
+  var num=document.getElementById('vNum').value.trim();
+  if(!num){ showErr('verErr','Please enter ID number!'); return; }
+  var u=getUser(); if(u){ u.verified=true; save(); }
+  alert('Verification submitted! Account verified.'); render();
+}

@@ -30,6 +30,8 @@ function resetPass(){
   u.password=np; save(); alert('Password reset! You can now log in.'); render();
 }
 function showRegister(){
+  var pmlo = document.querySelector('.logo-wrap');
+if(pmlo) pmlo.style.display = 'none';
   document.getElementById('app').innerHTML=`
   <div style="background:#eef3fb; width:100%; max-width:580px; margin:0 auto; height:100%; overflow:hidden; padding:16px 24px 20px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; box-sizing:border-box;">
     <img src="logo.png" style="position:absolute; top:10px; left:10px; width:56px; height:56px; object-fit:contain; opacity:0.20; pointer-events:none;">

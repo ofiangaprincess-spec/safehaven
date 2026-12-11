@@ -32,38 +32,47 @@ function resetPass(){
 }
 
 function showRegister(){
-  var pmlo = document.querySelector('.logo-wrap');
-  if(pmlo) pmlo.style.display = 'none';
   document.getElementById('app').innerHTML=`
-  <div style="background:#eef3fb; width:100%; max-width:580px; margin:0 auto; height:100%; overflow:hidden; padding:16px 24px 20px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; box-sizing:border-box;">
-    <img src="logo.png" style="position:absolute; top:10px; left:10px; width:56px; height:56px; object-fit:contain; opacity:0.20; pointer-events:none;">
-    <img src="logo.png" style="position:absolute; top:10px; right:10px; width:56px; height:56px; object-fit:contain; opacity:0.20; pointer-events:none; transform:rotate(20deg);">
-    <img src="logo.png" style="position:absolute; bottom:10px; left:12px; width:54px; height:54px; object-fit:contain; opacity:0.18; pointer-events:none; transform:rotate(10deg);">
-    <img src="logo.png" style="position:absolute; bottom:10px; right:12px; width:54px; height:54px; object-fit:contain; opacity:0.18; pointer-events:none; transform:rotate(-10deg);">
+  <div style="background:#dbeafe; width:100%; max-width:580px; margin:0 auto; height:100%; overflow:hidden; padding:16px 24px 20px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; box-sizing:border-box;">
     <h2 style="text-align:center; font-size:28px; font-weight:800; color:#0f172a; margin:0 0 4px 0; position:relative; z-index:1; width:100%; max-width:500px;">Create Account</h2>
     <p style="text-align:center; font-size:15px; color:#64748b; margin:0 0 8px 0; position:relative; z-index:1; width:100%; max-width:500px;">Join SafeHaven in less than 1 minute.</p>
-    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Full Name *</label>
-    <input id="rName" placeholder="Juan Dela Cruz" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
-    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Email *</label>
-    <input id="rEmail" placeholder="juan@email.com" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
-    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Username *</label>
-    <input id="rUser" placeholder="juan123 - no spaces" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
-    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Mobile Number *</label>
-    <input id="rMobile" placeholder="0917-123-4567" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
-    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Password *</label>
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1;">Full Name *</label>
+    <input id="rName" placeholder="Juan Dela Cruz" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box; text-align:center;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1;">Email *</label>
+    <input id="rEmail" placeholder="juan@email.com" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box; text-align:center;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1;">Username *</label>
+    <input id="rUser" placeholder="juan123 - no spaces" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box; text-align:center;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1;">Mobile Number *</label>
+    <input id="rMobile" placeholder="0917-123-4567" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box; text-align:center;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1;">Password *</label>
     <div style="display:flex; width:100%; max-width:500px; position:relative; z-index:1; box-sizing:border-box;">
-      <input id="rPass" type="password" placeholder="Minimum 6 characters" style="display:block; width:100%; height:48px; padding:0 55px 0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; box-sizing:border-box;">
+      <input id="rPass" type="password" placeholder="Minimum 6 characters" style="display:block; width:100%; height:48px; padding:0 55px 0 22px; font-size:16px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; outline:none; box-sizing:border-box; text-align:center;">
       <span onclick="togglePass('rPass', this)" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:20px;">👁️</span>
     </div>
-    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Confirm Password *</label>
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1;">Confirm Password *</label>
     <div style="display:flex; width:100%; max-width:500px; position:relative; z-index:1; box-sizing:border-box;">
-      <input id="rPass2" type="password" placeholder="Repeat password" style="display:block; width:100%; height:48px; padding:0 55px 0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; box-sizing:border-box;">
+      <input id="rPass2" type="password" placeholder="Repeat password" style="display:block; width:100%; height:48px; padding:0 55px 0 22px; font-size:16px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; outline:none; box-sizing:border-box; text-align:center;">
       <span onclick="togglePass('rPass2', this)" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:20px;">👁️</span>
     </div>
-    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">PIN *</label>
-    <input id="rPin" type="password" placeholder="4-digit PIN" maxlength="4" inputmode="numeric" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
-    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1; box-sizing:border-box;">Confirm PIN *</label>
-    <input id="rPin2" type="password" placeholder="Repeat PIN" maxlength="4" inputmode="numeric" style="display:block; width:100%; max-width:500px; height:48px; padding:0 22px; font-size:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; outline:none; position:relative; z-index:1; box-sizing:border-box;">
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1;">PIN *</label>
+    <div style="display:flex; width:100%; max-width:500px; position:relative; z-index:1; box-sizing:border-box;">
+      <input id="rPin" type="password" placeholder="4-digit PIN" maxlength="4" inputmode="numeric" style="display:block; width:100%; height:48px; padding:0 55px 0 22px; font-size:16px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; outline:none; box-sizing:border-box; text-align:center;">
+      <span onclick="togglePass('rPin', this)" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:20px;">👁️</span>
+    </div>
+
+    <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:16px; color:#0f172a; margin:8px 0 6px 0; position:relative; z-index:1;">Confirm PIN *</label>
+    <div style="display:flex; width:100%; max-width:500px; position:relative; z-index:1; box-sizing:border-box;">
+      <input id="rPin2" type="password" placeholder="Repeat PIN" maxlength="4" inputmode="numeric" style="display:block; width:100%; height:48px; padding:0 55px 0 22px; font-size:16px; background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; outline:none; box-sizing:border-box; text-align:center;">
+      <span onclick="togglePass('rPin2', this)" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; font-size:20px;">👁️</span>
+    </div>
+
     <div class="error" id="regErr" style="text-align:center; margin-top:6px; position:relative; z-index:1;"></div>
     <button onclick="doRegister()" style="display:block; width:100%; max-width:500px; height:56px; margin:12px 0 0 0; font-size:19px; font-weight:700; color:#fff; background:linear-gradient(90deg,#2b6def 0%,#1fb6d6 100%); border:none; border-radius:16px; cursor:pointer; box-shadow:0 8px 20px rgba(43,109,239,0.28); position:relative; z-index:1; box-sizing:border-box;">Create Account</button>
     <div onclick="render()" style="text-align:center; font-weight:700; font-size:17px; color:#0f172a; margin-top:12px; cursor:pointer; position:relative; z-index:1;">Back to Log In</div>

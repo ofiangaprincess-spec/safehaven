@@ -9,7 +9,6 @@ function togglePass(id, btn){
   if(el.type === 'password'){ el.type = 'text'; btn.textContent = '🙈'; }
   else { el.type = 'password'; btn.textContent = '👁️'; }
 }
-
 function doLogin(){
   var emEl=document.getElementById('email') || document.getElementById('username');
   var pwEl=document.getElementById('pass');

@@ -3,52 +3,145 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SafeHaven</title>
-<link rel="stylesheet" href="homepage.css">
+<title>SafeHaven - Where Security Meets Simplicity</title>
 <style>
-  *{box-sizing:border-box !important;}
-  html, body, .app, .app-wrap, .auth{
-    overflow:hidden !important;
-    scrollbar-width:none !important;
-    -ms-overflow-style:none !important;
-  }
-  ::-webkit-scrollbar{ display:none !important; width:0 !important; height:0 !important; }
-  html, body{
-    margin:0; padding:0; height:100%; width:100%;
-    background:#dbeafe;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    overflow:hidden !important;
-  }
-  .app-wrap{
-    width:100%; height:100vh; height:100dvh;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    position:relative; overflow:hidden; background:#dbeafe;
-  }
-  #app{
-    width:100%; height:100%;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    overflow:hidden; position:relative; z-index:1;
-  }
-  .modal{ position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; align-items:flex-end; justify-content:center; z-index:100; }
-  .modal.open{ display:flex; }
-  .sheet{ background:#fff; width:100%; max-width:580px; max-height:85vh; overflow-y:auto; scrollbar-width:none; border-radius:20px 20px 0 0; padding:20px; box-sizing:border-box; }
-  .sheet::-webkit-scrollbar{ display:none; }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;width:100%;background:#dbeafe;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+body{font-variant-numeric:tabular-nums}
+button,input,select{font-family:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2b6def;outline-offset:2px}
+.app-wrap{width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#dbeafe;overflow:hidden}
+#app{width:100%;height:100%;max-width:580px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#dbeafe}
+.auth{width:100%;height:100%;padding:16px 24px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.auth input{width:100%;max-width:500px;height:56px;padding:0 22px;font-size:16px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;outline:none;text-align:center}
+.auth label{width:100%;max-width:500px;text-align:center;font-weight:700;font-size:16px;color:#0f172a;margin:10px 0 6px}
+.eye-wrap{width:100%;max-width:500px;position:relative}
+.eye-wrap input{padding:0 55px 0 22px}
+.eye-wrap span{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:20px}
+.btn{width:100%;max-width:500px;height:56px;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(90deg,#2b6def,#1fb6d6);border:none;border-radius:16px;cursor:pointer;box-shadow:0 8px 20px rgba(43,109,239,.28)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-ghost{background:#fff;color:#0f172a;border:1px solid #e2e8f0;box-shadow:none}
+.error{color:#ef4444;text-align:center;font-size:13px;min-height:18px;margin-top:6px}
+.link{color:#0f172a;font-weight:700;cursor:pointer;text-align:center;margin-top:14px;font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#dbeafe}
+.logo{width:44px;height:44px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:800}
+.logo img{width:100%;height:100%;object-fit:contain}
+.avatar{width:42px;height:42px;background:#0f172a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer}
+.main{flex:1;overflow-y:auto;padding:0 16px 90px;scrollbar-width:none}
+.main::-webkit-scrollbar{display:none}
+.balance-card{background:linear-gradient(135deg,#1e3a8a,#2b6def);color:#fff;border-radius:20px;padding:18px;text-align:center;margin:6px 0 12px}
+.balance{font-size:32px;font-weight:800;letter-spacing:.5px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.qbtn{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-weight:700}
+.section{background:#fff;border-radius:18px;padding:14px;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;gap:10px}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f1f5f9;cursor:pointer}
+.tx-left{display:flex;gap:10px;align-items:center}
+.tx-ic{width:40px;height:40px;background:#eef2ff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.amt{font-weight:800}.pos{color:#16a34a}.neg{color:#ef4444}
+.badge{font-size:11px;padding:3px 8px;border-radius:20px;background:#dcfce7}.pend{background:#fef9c3}.fail{background:#fee2e2}
+.filterbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.filterbar button{padding:7px 12px;border-radius:20px;border:1px solid #e2e8f0;background:#f8fafc;cursor:pointer}.filterbar button.active{background:#0f172a;color:#fff}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:580px;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0;z-index:10}
+.navbtn{border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:12px;color:#64748b}.navbtn.active{color:#2b6def;font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:100}.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:580px;max-height:88vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px;scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}
+.sheet label{display:block;text-align:center;font-weight:700;margin:12px 0 6px}.sheet input,.sheet select{width:100%;height:52px;padding:0 16px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;text-align:center;font-size:16px}
+@media(min-width:768px){.quick{gap:14px}.balance{font-size:36px}}
 </style>
 </head>
 <body>
+<div class="app-wrap"><div id="app"></div></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<script>
+// ===== DATA - MONEY IN CENTAVOS (INTEGER, NO FLOAT BUG) =====
+let DB = JSON.parse(localStorage.getItem('safehaven_v2')||'null') || {users:[],txs:[]};
+let current = localStorage.getItem('safehaven_session')||null;
+let view='home', filterType='All', filterStatus='All', filterDate='All', searchQ='', isProcessing=false;
+function save(){localStorage.setItem('safehaven_v2',JSON.stringify(DB));localStorage.setItem('safehaven_session',current||'');}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(cents){return '₱'+(cents/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function getUser(){return DB.users.find(u=>u.id===current)||null}
+function showErr(id,msg){let el=document.getElementById(id);if(el)el.textContent=msg}
+function togglePass(id,btn){let el=document.getElementById(id);if(!el)return;if(el.type==='password'){el.type='text';btn.textContent='🙈'}else{el.type='password';btn.textContent='👁️'}}
+function openModal(html){document.getElementById('sheet').innerHTML=html;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function maskName(n){if(!n)return'';let p=n.split(' ');return p.length<2?p[0]+' ***':p[0]+' '+p[1][0]+'***'}
+function maskMobile(m){if(!m)return'****';return m.slice(0,4)+'***'+m.slice(-4)}
 
-<div class="app-wrap">
-  <div id="app"></div>
-</div>
+// ===== A. AUTH =====
+function doLogin(){let em=(document.getElementById('email').value||'').trim().toLowerCase();let pw=document.getElementById('pass').value;if(!em||!pw){showErr('authErr','Please enter Username and Password!');return}let u=DB.users.find(x=>(x.email||'').toLowerCase()===em||(x.username||'').toLowerCase()===em||(x.handle||'').toLowerCase()==='@'+em);if(!u){showErr('authErr','Account not found! Please create an account.');return}if(u.password!==pw){showErr('authErr','Wrong password!');return}current=u.id;save();render()}
+function doLogout(){current=null;save();render()}
+function resetPass(){let un=prompt('Enter your Email / Username:');if(!un)return;un=un.trim().toLowerCase();let u=DB.users.find(x=>(x.email||'').toLowerCase()===un||(x.username||'').toLowerCase()===un);if(!u){alert('Account not found!');return}let np=prompt('Enter new password (min 6 characters):');if(!np||np.length<6){alert('Password must be at least 6 characters!');return}u.password=np;save();alert('Password reset! You can now log in.');render()}
+function showRegister(){document.getElementById('app').innerHTML=`
+<div class="auth"><h2 style="font-size:28px;font-weight:800;margin:0">Create Account</h2><p style="color:#64748b;margin:6px 0 8px;text-align:center">Join SafeHaven in less than 1 minute.</p>
+<label for="rName">Full Name *</label><input id="rName" placeholder="Juan Dela Cruz" autocomplete="name">
+<label for="rEmail">Email *</label><input id="rEmail" placeholder="juan@email.com" autocomplete="email">
+<label for="rUser">Username *</label><input id="rUser" placeholder="juan123 - no spaces" autocomplete="username">
+<label for="rMobile">Mobile Number *</label><input id="rMobile" placeholder="0917-123-4567" autocomplete="tel">
+<label for="rPass">Password *</label><div class="eye-wrap"><input id="rPass" type="password" placeholder="Minimum 6 characters" autocomplete="new-password"><span onclick="togglePass('rPass',this)" aria-label="Show password">👁️</span></div>
+<label for="rPass2">Confirm Password *</label><div class="eye-wrap"><input id="rPass2" type="password" placeholder="Repeat password" autocomplete="new-password"><span onclick="togglePass('rPass2',this)" aria-label="Show password">👁️</span></div>
+<label for="rPin">PIN *</label><div class="eye-wrap"><input id="rPin" type="password" placeholder="4-digit PIN" maxlength="4" inputmode="numeric" autocomplete="off"><span onclick="togglePass('rPin',this)" aria-label="Show PIN">👁️</span></div>
+<label for="rPin2">Confirm PIN *</label><div class="eye-wrap"><input id="rPin2" type="password" placeholder="Repeat PIN" maxlength="4" inputmode="numeric" autocomplete="off"><span onclick="togglePass('rPin2',this)" aria-label="Show PIN">👁️</span></div>
+<div class="error" id="regErr"></div>
+<button class="btn" onclick="doRegister()">Create Account</button><div class="link" onclick="render()">Back to Log In</div></div>`}
+function doRegister(){let n=document.getElementById('rName').value.trim();let em=document.getElementById('rEmail').value.trim().toLowerCase();let un=document.getElementById('rUser').value.trim().toLowerCase();let mob=document.getElementById('rMobile').value.trim();let p1=document.getElementById('rPass').value;let p2=document.getElementById('rPass2').value;let pin1=document.getElementById('rPin').value;let pin2=document.getElementById('rPin2').value;
+if(!n||!em||!un||!mob||!p1||!p2||!pin1||!pin2){showErr('regErr','Please fill in all fields!');return}
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){showErr('regErr','Please enter a valid email!');return}
+if(un.includes(' ')){showErr('regErr','Username cannot have spaces!');return}
+if(DB.users.find(x=>(x.email||'').toLowerCase()===em||(x.username||'').toLowerCase()===un)){showErr('regErr','Email or Username already taken!');return}
+if(p1.length<6){showErr('regErr','Password must be at least 6 characters!');return}
+if(p1!==p2){showErr('regErr','Passwords do not match!');return}
+if(pin1.length!==4||!/^\d{4}$/.test(pin1)){showErr('regErr','PIN must be exactly 4 digits!');return}
+if(pin1!==pin2){showErr('regErr','PINs do not match!');return}
+let id='SH'+Math.floor(100000+Math.random()*900000);
+DB.users.push({id:id,name:n,email:em,username:un,handle:'@'+un,mobile:mob,password:p1,pin:pin1,balance:0,verified:false,verificationStatus:'unverified'});
+save();alert('Account created! Please log in and verify your account.');render()}
+function showVerificationPage(){let u=getUser();document.getElementById('app').innerHTML=`<div class="auth"><h2>Verify My Account</h2><p style="color:#64748b">Hi ${esc(u.name.split(' ')[0])}, upload a valid ID to verify.</p>
+<label for="vType">ID Type</label><select id="vType" style="width:100%;max-width:500px;height:56px;border-radius:14px;background:#fff;border:1px solid #e2e8f0;text-align:center"><option>National ID</option><option>Driver's License</option><option>Passport</option><option>Student ID</option></select>
+<label for="vNum">ID Number</label><input id="vNum" placeholder="Enter ID number" style="width:100%;max-width:500px">
+<div class="error" id="verErr"></div><button class="btn" onclick="doVerify()">Submit Verification</button><div class="link" onclick="render()">Back</div></div>`}
+function doVerify(){let num=document.getElementById('vNum').value.trim();if(!num){showErr('verErr','Please enter ID number!');return}let u=getUser();if(u){u.verificationStatus='pending';u.verified=false;save()}alert('Verification submitted! Waiting for approval.');render()}
 
-<div class="modal" id="modal">
-  <div class="sheet" id="sheet"></div>
-</div>
+// ===== UI / B. DASHBOARD =====
+function render(){let app=document.getElementById('app');if(!current){app.innerHTML=authHTML();return}let u=getUser();if(!u){current=null;save();app.innerHTML=authHTML();return}
+let main=view==='home'?homeHTML(u):view==='history'?historyHTML(u):view==='profile'?profileHTML(u):receiveHTML(u);
+app.innerHTML=`<div class="top"><div style="display:flex;gap:10px;align-items:center"><div class="logo"><img src="logo.png" onerror="this.style.display='none';this.parentNode.textContent='SH'"></div><div><b>SafeHaven</b><div style="font-size:11px;color:#64748b">Where Security Meets Simplicity</div></div></div><button class="avatar" onclick="view='profile';render()" aria-label="Open profile">${esc(u.name[0])}</button></div><div class="main">${main}</div><div class="bottom"><button class="navbtn ${view==='home'?'active':''}" onclick="view='home';render()">🏠 Home</button><button class="navbtn ${view==='history'?'active':''}" onclick="view='history';render()">🧾 History</button><button class="navbtn ${view==='receive'?'active':''}" onclick="view='receive';render()">📥 Receive</button><button class="navbtn ${view==='profile'?'active':''}" onclick="view='profile';render()">👤 Profile</button></div>`}
+function authHTML(){return `<div class="auth"><img src="logo.png" onerror="this.style.display='none'" style="width:180px;height:180px;object-fit:contain">
+<label for="email">Username</label><input id="email" placeholder="Enter your username" autocomplete="username">
+<label for="pass">Password</label><div class="eye-wrap"><input id="pass" type="password" placeholder="Enter your password" autocomplete="current-password"><span onclick="togglePass('pass',this)" aria-label="Show password">👁️</span></div>
+<div class="error" id="authErr"></div><button class="btn" onclick="doLogin()">Log In</button><div class="link" onclick="showRegister()">Create Account</div><div class="link" onclick="resetPass()">Forgot Password</div></div>`}
+function homeHTML(u){let recent=DB.txs.filter(t=>t.userId===u.id).slice(0,5);let status=u.verified?'✅ Verified':u.verificationStatus==='pending'?'⏳ Pending Verification':'⚠️ Unverified';return `<div class="balance-card"><small>Available Balance • ${status}</small><div class="balance">${fmt(u.balance)}</div><span>Wallet ID: ${u.id} • ${esc(u.handle)}</span></div><div class="quick"><button class="qbtn" onclick="openSend()">💸 Send</button><button class="qbtn" onclick="openCashIn()">💰 Cash In</button><button class="qbtn" onclick="openCashOut()">🏧 Cash Out</button><button class="qbtn" onclick="view='receive';render()">📥 Receive</button></div><div class="section"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Recent Activity</h3><span class="link" style="margin:0" onclick="view='history';render()">See All →</span></div>${recent.length?recent.map(txHTML).join(''):'<p style="color:#64748b;text-align:center;padding:16px 0">No transactions yet.<br>Cash in to get started.</p>'}</div>`}
+function txHTML(t){let ic=t.type==='Send'?'💸':t.type==='Receive'?'📥':t.type==='Cash In'?'💰':'🏧';let isIn=t.type==='Receive'||t.type==='Cash In';return `<div class="tx" onclick="openReceipt('${t.id}')"><div class="tx-left"><div class="tx-ic">${ic}</div><div><b>${t.type} • ${esc(t.counterparty||t.from||'')}</b><div style="font-size:12px;color:#64748b">${new Date(t.date).toLocaleString()}</div></div></div><div style="text-align:right"><div class="amt ${isIn?'pos':'neg'}">${isIn?'+':'-'}${fmt(Math.abs(t.amount))}</div><span class="badge ${t.status==='Pending'?'pend':t.status==='Failed'?'fail':''}">${t.status}</span></div></div>`}
 
-<script src="data.js"></script>
-<script src="auth.js"></script>
-<script src="transactions.js"></script>
-<script src="ui.js"></script>
+// ===== C. SEND & RECEIVE =====
+function openSend(){openModal(`<h2 style="text-align:center">Send Money</h2><label for="sTo">Recipient (Wallet ID / Email / Handle)</label><input id="sTo" placeholder="SH123456 / @juan / juan@email.com"><label for="sAmt">Amount (₱)</label><input id="sAmt" type="number" inputmode="decimal" placeholder="0.00" min="1"><div class="error" id="sendErr"></div><button class="btn" id="sendBtn" onclick="reviewSend()">Review</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`)}
+function reviewSend(){let to=(document.getElementById('sTo').value||'').trim().toLowerCase();let amtStr=document.getElementById('sAmt').value;let amtCents=Math.round(parseFloat(amtStr)*100);let u=getUser();let r=DB.users.find(x=>x.id.toLowerCase()===to||(x.email||'').toLowerCase()===to||(x.username||'').toLowerCase()===to||(x.handle||'').toLowerCase()==='@'+to||(x.handle||'').toLowerCase()===to);
+if(!to||!amtStr||isNaN(amtCents)||amtCents<=0){showErr('sendErr','Enter a valid recipient and positive amount!');return}
+if(!r){showErr('sendErr','Recipient not found! Check Wallet ID / Email / Handle.');return}
+if(r.id===u.id){showErr('sendErr','You cannot send to yourself!');return}
+if(amtCents>u.balance){showErr('sendErr','Insufficient balance! Your balance is '+fmt(u.balance));return}
+if(amtCents>5000000){showErr('sendErr','Per-transaction limit is ₱50,000.00');return}
+let fee=0,total=amtCents+fee;
+openModal(`<h2 style="text-align:center">Review Transfer</h2><div class="row"><span>To</span><b>${esc(maskName(r.name))} • ${esc(r.handle)}</b></div><div class="row"><span>Wallet ID</span><b>${r.id}</b></div><div class="row"><span>Amount</span><b>${fmt(amtCents)}</b></div><div class="row"><span>Fee</span><b>${fmt(fee)}</b></div><div class="row"><span>Total</span><b>${fmt(total)}</b></div><p style="text-align:center;color:#64748b;font-size:13px">Please confirm with your PIN</p><label for="pinInput">Enter 4-digit PIN</label><input id="pinInput" type="password" maxlength="4" inputmode="numeric" placeholder="••••"><div class="error" id="pinErr"></div><button class="btn" id="confirmBtn" onclick="confirmSend('${r.id}',${amtCents})">Confirm & Send</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`) }
+function confirmSend(rid,amtCents){if(isProcessing)return;let u=getUser();let pin=document.getElementById('pinInput').value;if(pin!==u.pin){showErr('pinErr','Wrong PIN!');return}let btn=document.getElementById('confirmBtn');isProcessing=true;btn.disabled=true;btn.textContent='Sending...';let r=DB.users.find(x=>x.id===rid);setTimeout(()=>{u.balance-=amtCents;r.balance+=amtCents;let ref='TX'+Date.now();let now=new Date().toISOString();DB.txs.unshift({id:ref,userId:u.id,type:'Send',counterparty:r.name,from:r.name,amount:-amtCents,fee:0,net:-amtCents,status:'Completed',date:now});DB.txs.unshift({id:ref+'R',userId:r.id,type:'Receive',counterparty:u.name,from:u.name,amount:amtCents,fee:0,net:amtCents,status:'Completed',date:now});save();isProcessing=false;closeModal();render();alert('Sent '+fmt(amtCents)+' to '+r.name)},800)}
+function receiveHTML(u){return `<div class="section"><h2>Receive Money</h2><p style="color:#64748b">Share your Wallet ID or handle so others can send you money.</p><div class="row"><span>Wallet ID</span><b>${u.id}</b></div><div class="row"><span>Handle</span><b>${esc(u.handle)}</b></div><div class="row"><span>Name</span><b>${esc(maskName(u.name))}</b></div><div style="text-align:center;padding:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;margin:12px 0"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent('SafeHaven:'+u.handle+':'+u.id)}" style="width:180px;height:180px" alt="QR code to send to ${esc(u.handle)}" onerror="this.style.display='none'"><div style="font-size:12px;color:#64748b">Scan to send to ${esc(u.handle)}</div></div><button class="btn" onclick="alert('Copied: ${esc(u.handle)}')">Copy Handle</button><button class="btn btn-ghost" onclick="view='home';render()">Back to Home</button></div>`}
 
+// ===== D. CASH IN / OUT =====
+function openCashIn(){openModal(`<h2 style="text-align:center">Cash In</h2><label for="ciAmt">Amount (₱)</label><input id="ciAmt" type="number" placeholder="0.00"><label for="ciChannel">Channel</label><select id="ciChannel"><option>Linked Bank</option><option>Card</option><option>Over-the-Counter</option></select><div class="error" id="ciErr"></div><button class="btn" id="ciBtn" onclick="doCashIn()">Cash In</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`)}
+function doCashIn(){if(isProcessing)return;let amt=Math.round(parseFloat(document.getElementById('ciAmt').value)*100);if(!amt||amt<=0){showErr('ciErr','Enter a positive amount!');return}if(amt>10000000){showErr('ciErr','Cash-in limit is ₱100,000.00');return}let u=getUser();let btn=document.getElementById('ciBtn');isProcessing=true;btn.disabled=true;btn.textContent='Processing...';let fee=Math.round(amt*0.01);setTimeout(()=>{u.balance+=amt-fee;DB.txs.unshift({id:'TX'+Date.now(),userId:u.id,type:'Cash In',counterparty:document.getElementById('ciChannel').value,from:document.getElementById('ciChannel').value,amount:amt-fee,fee:fee,net:amt-fee,status:'Completed',date:new Date().toISOString()});save();isProcessing=false;closeModal();render();alert('Cash In successful! Fee: '+fmt(fee))},800)}
+function openCashOut(){openModal(`<h2 style="text-align:center">Cash Out</h2><label for="coAmt">Amount (₱)</label><input id="coAmt" type="number" placeholder="0.00"><label for="coChannel">Channel</label><select id="coChannel"><option>Bank Transfer</option><option>ATM</option><option>Partner Outlet</option></select><div class="error" id="coErr"></div><button class="btn" onclick="reviewCashOut()">Review</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`)}
+function reviewCashOut(){let amt=Math.round(parseFloat(document.getElementById('coAmt').value)*100);let u=getUser();if(!amt||amt<=0){showErr('coErr','Enter a positive amount!');return}if(amt>u.balance){showErr('coErr','Insufficient balance!');return}let fee=1000;openModal(`<h2 style="text-align:center">Review Cash Out</h2><div class="row"><span>Amount</span><b>${fmt(amt)}</b></div><div class="row"><span>Fee</span><b>${fmt(fee)}</b></div><div class="row"><span>You will receive</span><b>${fmt(amt-fee)}</b></div><div class="row"><span>Status</span><b>Pending → Completed</b></div><label for="pinOut">Enter 4-digit PIN</label><input id="pinOut" type="password" maxlength="4" inputmode="numeric" placeholder="••••"><div class="error" id="pinOutErr"></div><button class="btn" id="coConfirm" onclick="confirmCashOut(${amt},${fee})">Confirm Cash Out</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`)}
+function confirmCashOut(amt,fee){if(isProcessing)return;let u=getUser();if(document.getElementById('pinOut').value!==u.pin){showErr('pinOutErr','Wrong PIN!');return}let btn=document.getElementById('coConfirm');isProcessing=true;btn.disabled=true;btn.textContent='Processing...';setTimeout(()=>{u.balance-=amt;DB.txs.unshift({id:'TX'+Date.now(),userId:u.id,type:'Cash Out',counterparty:'Bank Transfer',from:'Bank Transfer',amount:-amt,fee:fee,net:-(amt),status:'Pending',date:new Date().toISOString()});save();isProcessing=false;closeModal();render();alert('Cash Out submitted! Status: Pending')},800)}
+
+// ===== E. HISTORY & RECEIPT =====
+function historyHTML(u){let now=new Date();let today=new Date(now.getFullYear(),now.getMonth(),now.getDate());let week=new Date(now.getTime()-7*86400000);let month=new Date(now.getFullYear(),now.getMonth(),1);let list=DB.txs.filter(t=>t.userId===u.id&&(filterType==='All'||t.type===filterType)&&(filterStatus==='All'||t.status===filterStatus)&&(filterDate==='All'||(filterDate==='Today'&&new Date(t.date)>=today)||(filterDate==='This Week'&&new Date(t.date)>=week)||(filterDate==='This Month'&&new Date(t.date)>=month))&&(t.counterparty||'').toLowerCase().includes(searchQ.toLowerCase())||t.id.toLowerCase().includes(searchQ.toLowerCase())));
+return `<div class="section"><h2 style="margin:0">Transaction History</h2><input placeholder="🔍 Search by name, ID..." value="${esc(searchQ)}" oninput="searchQ=this.value;render()" style="width:100%;height:48px;border-radius:12px;border:1px solid #e2e8f0;padding:0 14px;margin-top:10px;text-align:left"><div class="filterbar">${['All','Send','Receive','Cash In','Cash Out'].map(f=>`<button class="${filterType===f?'active':''}" onclick="filterType='${f}';render()">${f}</button>`).join('')}</div><div class="filterbar">${['All','Completed','Pending'].map(f=>`<button class="${filterStatus===f?'active':''}" onclick="filterStatus='${f}';render()">${f==='All'?'All Status':f}</button>`).join('')}</div><div class="filterbar">${['All','Today','This Week','This Month'].map(f=>`<button class="${filterDate===f?'active':''}" onclick="filterDate='${f}';render()">${f==='All'?'All Time':f}</button>`).join('')}</div>${list.length?list.map(txHTML).join(''):'<div style="text-align:center;padding:30px;color:#64748b">No transactions found.<br>Try another filter.</div>'}</div>`}
+function openReceipt(id){let t=DB.txs.find(x=>x.id===id);if(!t)return;openModal(`<h2 style="text-align:center">Digital Receipt</h2><div class="row"><span>Reference ID</span><b>${t.id}</b></div><div class="row"><span>Type</span><b>${t.type}</b></div><div class="row"><span>Counterparty</span><b>${esc(t.counterparty)}</b></div><div class="row"><span>Date / Time</span><b>${new Date(t.date).toLocaleString()}</b></div><div class="row"><span>Amount</span><b>${fmt(Math.abs(t.amount))}</b></div><div class="row"><span>Fee</span><b>${fmt(t.fee||0)}</b></div><div class="row"><span>Net Amount</span><b>${fmt(t.net||t.amount)}</b></div><div class="row"><span>Status</span><b>${t.status}</b></div><button class="btn" onclick="closeModal()">Done</button>`)}
+function profileHTML(u){let status=u.verified?'✅ Verified':u.verificationStatus==='pending'?'⏳ Pending':'⚠️ Unverified';return `<div class="section"><h2>My Profile</h2><div class="row"><span>Name</span><b>${esc(maskName(u.name))}</b></div><div class="row"><span>Email</span><b>${esc(u.email)}</b></div><div class="row"><span>Handle</span><b>${esc(u.handle)}</b></div><div class="row"><span>Wallet ID</span><b>${u.id}</b></div><div class="row"><span>Mobile</span><b>${esc(maskMobile(u.mobile))}</b></div><div class="row"><span>Status</span><b>${status}</b></div><div class="row"><span>Balance</span><b>${fmt(u.balance)}</b></div>${!u.verified?`<button class="btn" onclick="showVerificationPage()" style="background:#FFEB3B;color:#000;margin-top:12px">${u.verificationStatus==='pending'?'Verification Pending...':'Verify My Account Now'}</button>`:''}<button class="btn" onclick="editProfile()" style="margin-top:12px">Edit Profile</button><button class="btn btn-ghost" onclick="doLogout()">Log Out</button></div>`}
+function editProfile(){let u=getUser();openModal(`<h2>Edit Profile</h2><label for="eName">Full Name</label><input id="eName" value="${esc(u.name)}"><label for="eHandle">Handle</label><input id="eHandle" value="${esc(u.handle)}"><label for="eMobile">Mobile</label><input id="eMobile" value="${esc(u.mobile||'')}"><div class="error" id="eErr"></div><button class="btn" onclick="saveProfile()">Save Changes</button><button class="btn btn-ghost" onclick="closeModal()">Cancel</button>`)}
+function saveProfile(){let u=getUser();let n=document.getElementById('eName').value.trim();let h=document.getElementById('eHandle').value.trim();let m=document.getElementById('eMobile').value.trim();if(!n){showErr('eErr','Name cannot be empty!');return}if(!h){showErr('eErr','Handle cannot be empty!');return}u.name=n;u.handle=h.startsWith('@')?h:'@'+h;u.mobile=m;save();closeModal();render()}
+render();
+</script>
 </body>
 </html>

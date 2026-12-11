@@ -16,7 +16,7 @@ function doLogin(){
   if(!emEl || !pwEl) return;
   var em=emEl.value.trim().toLowerCase();
   var pw=pwEl.value;
-  if(!em || !pw){ showErr('authErr','Please enter Email and Password!'); return; }
+  if(!em || !pw){ showErr('authErr','Please enter Username and Password!'); return; }
   var u=DB.users.find(function(x){ return (x.email||'').toLowerCase()===em || (x.username||'').toLowerCase()===em || (x.handle||'').toLowerCase()==='@'+em || (x.name||'').toLowerCase()===em; });
   if(!u){ showErr('authErr','Account not found! Please create an account.'); return; }
   if(u.password!==pw){ showErr('authErr','Wrong password!'); return; }
@@ -102,15 +102,14 @@ function doRegister(){
 
 function showVerificationPage(){
   var u=getUser();
-  var pmlo = document.querySelector('.logo-wrap'); if(pmlo) pmlo.style.display='none';
   document.getElementById('app').innerHTML=`
-  <div style="background:#eef3fb; height:100%; overflow:hidden; width:100%; max-width:580px; margin:0 auto; padding:12px 24px 10px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; box-sizing:border-box;">
+  <div style="background:#dbeafe; height:100%; overflow:hidden; width:100%; max-width:580px; margin:0 auto; padding:12px 24px 10px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; box-sizing:border-box;">
     <h2 style="text-align:center; font-size:28px; font-weight:800; color:#0f172a; margin:10px 0 6px 0;">Verify My Account</h2>
     <p style="text-align:center; font-size:16px; color:#64748b; margin:0 0 16px 0;">Hi ${u?esc(u.name.split(' ')[0]):''}, upload a valid ID to verify.</p>
     <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:18px; margin:10px 0 8px 0;">ID Type</label>
-    <select id="vType" style="display:block; width:100%; max-width:500px; height:60px; padding:0 18px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; font-size:17px;"><option>National ID</option><option>Driver's License</option><option>Passport</option><option>Student ID</option></select>
+    <select id="vType" style="display:block; width:100%; max-width:500px; height:60px; padding:0 18px; background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; font-size:17px; text-align:center;"><option>National ID</option><option>Driver's License</option><option>Passport</option><option>Student ID</option></select>
     <label style="display:block; width:100%; max-width:500px; text-align:center; font-weight:700; font-size:18px; margin:14px 0 8px 0;">ID Number</label>
-    <input id="vNum" placeholder="Enter ID number" style="display:block; width:100%; max-width:500px; height:60px; padding:0 22px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:16px; font-size:17px;">
+    <input id="vNum" placeholder="Enter ID number" style="display:block; width:100%; max-width:500px; height:60px; padding:0 22px; background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; font-size:17px; text-align:center;">
     <div class="error" id="verErr" style="text-align:center;"></div>
     <button onclick="doVerify()" style="display:block; width:100%; max-width:500px; height:64px; margin:18px 0 0 0; font-size:20px; font-weight:700; color:#fff; background:linear-gradient(90deg,#2b6def 0%,#1fb6d6 100%); border:none; border-radius:18px;">Submit Verification</button>
     <div onclick="render()" style="text-align:center; font-weight:700; font-size:18px; margin-top:18px; cursor:pointer;">Back</div>

@@ -8,7 +8,7 @@
 <style>
   *{box-sizing:border-box !important;}
 
-  /* WALANG SCROLLBAR - LAHAT NG PAGE */
+  /* WALANG SCROLLBAR */
   html, body, .app, .app-wrap, .auth{
     overflow:hidden !important;
     scrollbar-width:none !important;
@@ -19,22 +19,17 @@
     width:0 !important;
     height:0 !important;
   }
-  ::-webkit-scrollbar-track, ::-webkit-scrollbar-thumb{
-    display:none !important;
-    background:transparent !important;
-  }
 
   html, body{
     margin:0;
     padding:0;
     height:100%;
     width:100%;
-    background:#eef3fb;
+    background:#dbeafe;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     overflow:hidden !important;
   }
 
-  /* CENTER WRAPPER - PARA PANTAY YUNG BOX */
   .app-wrap{
     width:100%;
     height:100vh;
@@ -45,32 +40,7 @@
     justify-content:center;
     position:relative;
     overflow:hidden;
-    background:#eef3fb;
-  }
-
-  /* POWERED BY PMLO - SA LOG IN LANG MAKIKITA */
-  .logo-wrap{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    position:absolute;
-    top:14px;
-    left:0;
-    right:0;
-    justify-content:center;
-    z-index:10;
-    pointer-events:none;
-  }
-  .logo-wrap img{
-    width:28px;
-    height:28px;
-    object-fit:contain;
-  }
-  .logo-wrap span{
-    font-size:13px;
-    font-weight:700;
-    color:#64748b;
-    letter-spacing:0.5px;
+    background:#dbeafe;
   }
 
   #app{
@@ -85,7 +55,7 @@
     z-index:1;
   }
 
-  /* MODAL / SHEET */
+  /* MODAL PARA SA SEND / CASH IN / EDIT */
   .modal{
     position:fixed;
     inset:0;
@@ -113,22 +83,15 @@
 <body>
 
 <div class="app-wrap">
-  <!-- POWERED BY PMLO - MAWAWALA SA CREATE ACCOUNT, BABALIK SA LOG IN -->
-  <div class="logo-wrap">
-    <img src="logo.png" onerror="this.style.display='none'">
-    <span>Powered by PMLO</span>
-  </div>
-
-  <!-- DITO LALABAS YUNG LOG IN / CREATE ACCOUNT / HOME -->
+  <!-- WALA NA SI POWERED BY PMLO DITO BES -->
   <div id="app"></div>
 </div>
 
-<!-- MODAL PARA SA SEND / CASH IN / CASH OUT / EDIT PROFILE -->
+<!-- MODAL -->
 <div class="modal" id="modal">
   <div class="sheet" id="sheet"></div>
 </div>
 
-<!-- SCRIPTS - WAG MO BABAGUHIN YUNG ORDER BES -->
 <script src="data.js"></script>
 <script src="auth.js"></script>
 <script src="transactions.js"></script>

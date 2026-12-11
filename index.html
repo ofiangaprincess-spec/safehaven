@@ -2,19 +2,67 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>SafeHaven</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="stylesheet" href="homepage.css">
+<style>
+  *{box-sizing:border-box !important;}
+  html, body{ height:100% !important; overflow:hidden !important; }
+  body{ background:#eef3fb !important; margin:0 !important; padding:0 !important; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important; }
+  .snow-wrap{ display:none !important; }
+  ::-webkit-scrollbar{ display:none !important; width:0 !important; height:0 !important; }
+  *{ scrollbar-width:none !important; -ms-overflow-style:none !important; }
+  .app-wrap{ background:#eef3fb !important; width:100% !important; max-width:580px !important; margin:0 auto !important; height:100vh !important; height:100dvh !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; position:relative !important; }
+  .app{ background:#eef3fb !important; flex:1 !important; overflow:hidden !important; display:block !important; }
+  .logo-wrap{ flex-shrink:0 !important; position:relative !important; width:100% !important; display:flex !important; align-items:center !important; justify-content:center !important; gap:8px !important; padding:10px 0 12px 0 !important; background:#eef3fb !important; border-top:1px solid #e2e8f0 !important; z-index:10 !important; }
+  .logo-wrap img{ width:22px !important; height:22px !important; object-fit:contain !important; display:block !important; }
+  .logo-wrap span{ font-size:12px !important; color:#94a3b8 !important; }
+  #modal{ background:rgba(0,0,0,0.6) !important; }
+  #sheet{ background:#ffffff !important; padding:16px !important; border-radius:16px 16px 0 0 !important; width:100% !important; }
+  .logo-trace-wrap{ position:relative !important; overflow:hidden !important; }
+  .logo-trace-wrap > img{ position:relative !important; z-index:1 !important; animation:logoFillIn 2.2s ease forwards !important; }
+  @keyframes logoFillIn{
+    0%{ opacity:0; filter:brightness(2); transform:scale(0.98); }
+    55%{ opacity:0.2; filter:brightness(1.5); }
+    75%{ opacity:1; filter:brightness(1.8) drop-shadow(0 0 20px #ffffff) drop-shadow(0 0 40px #60a5fa); transform:scale(1.05); }
+    100%{ opacity:1; filter:brightness(1) drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 25px #60a5fa) drop-shadow(0 0 45px #3b82f6); transform:scale(1.05); }
+  }
+  .logo-outline-layer{
+    position:absolute !important; top:0 !important; left:0 !important; width:100% !important; height:100% !important; z-index:2 !important;
+    pointer-events:none !important; object-fit:contain !important;
+    filter:brightness(0) invert(1) drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 6px #60a5fa) drop-shadow(0 0 12px #3b82f6) drop-shadow(0 0 20px #ffffff) !important;
+    clip-path:inset(0 100% 0 0) !important; animation:drawOutline 1.4s ease-in-out forwards !important;
+  }
+  @keyframes drawOutline{
+    0%{ clip-path:inset(0 100% 0 0); opacity:0; }
+    10%{ opacity:1; }
+    90%{ clip-path:inset(0 0% 0 0); opacity:1; }
+    100%{ clip-path:inset(0 0% 0 0); opacity:0; }
+  }
+  .logo-draw-pen{
+    position:absolute !important; top:0 !important; left:0% !important; width:8px !important; height:100% !important; z-index:3 !important;
+    pointer-events:none !important;
+    background:linear-gradient(90deg, transparent, #ffffff, #93c5fd, #ffffff, transparent) !important;
+    filter:blur(1px) drop-shadow(0 0 10px #ffffff) drop-shadow(0 0 20px #60a5fa) !important;
+    animation:penMove 1.4s ease-in-out forwards !important;
+  }
+  @keyframes penMove{
+    0%{ left:-5%; opacity:0; }
+    10%{ opacity:1; }
+    90%{ left:95%; opacity:1; }
+    100%{ left:105%; opacity:0; }
+  }
+</style>
 </head>
 <body>
 <div class="snow-wrap" id="snowWrap"></div>
 <div class="app-wrap">
   <div class="app" id="app"></div>
   <div class="logo-wrap">
-  <img id="loginLogo" src="trademark.png" />
-  <span>Powered by PMLO</span>
-</div>
+    <img id="loginLogo" src="trademark.png" onerror="this.src='logo.png'" />
+    <span>Powered by PMLO</span>
+  </div>
 </div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <script src="data.js"></script>

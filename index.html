@@ -493,63 +493,42 @@ function saveUsers(users){ save(DB_KEY, users); }
 function loadUsers(){ return load(DB_KEY, []); }
 
 function saveIdStep(){
-  var idTypeEl = document.getElementById('idType') || document.getElementById('regIdType') || document.getElementById('idSelect');
-  var idNumEl = document.getElementById('idNumber') || document.getElementById('regIdNumber') || document.getElementById('idNum');
-  var idType = idTypeEl ? idTypeEl.value.trim() : 'ID';
+  var u = currentUser();
+  if(!u){ alert('Log in ulit'); return; }
+
+  // TAMA NA ID - yung totoong ID sa Verify page mo
+  var idTypeEl = document.getElementById('vIdType');
+  var idNumEl = document.getElementById('vIdNum');
+  var idType = idTypeEl ? idTypeEl.value : '';
   var idNumber = idNumEl ? idNumEl.value.trim() : '';
 
-  var err = document.getElementById('idErr') || document.getElementById('regErr');
-
-  if(idNumEl && !idNumber){
-    if(err) err.textContent = 'Please enter your ID number first';
-    else alert('Please enter your ID number first');
+  if(!idType || !idNumber){
+    alert('Pili ka muna ng ID Type at lagay ka ng ID Number');
     return;
   }
 
-  var session = null;
-  try{ session = JSON.parse(localStorage.getItem('ewallet_session') || 'null'); }catch(e){}
-  if(!session){
-    var nameEl = document.getElementById('regName');
-    var userEl = document.getElementById('regUser');
-    var emailEl = document.getElementById('regEmail');
-    var passEl = document.getElementById('regPass');
-    session = {
-      id: 'U' + Date.now(),
-      name: nameEl ? nameEl.value.trim() : 'New User',
-      username: userEl ? userEl.value.trim().toLowerCase() : '',
-      email: emailEl ? emailEl.value.trim().toLowerCase() : '',
-      password: passEl ? passEl.value : '',
-      balance: 0,
-      txs: [],
-      pin: '',
-      selfie: ''
-    };
-  }
+  u.idType = idType;
+  u.idNumber = idNumber;
+  u.idImage = localStorage.getItem('ewallet_temp_idImage') || u.idImage || '';
+  u.verifyStep = 2;
+  u.idStepDone = true;
 
-  session.idType = idType;
-  session.idNumber = idNumber;
-  session.idStepDone = true;
-
-  var users = load(DB_KEY, []);
+  // Save - update yung user sa users array
   var found = false;
   for(var i=0;i<users.length;i++){
-    if(users[i].id===session.id){
-      users[i].idType = idType;
-      users[i].idNumber = idNumber;
-      users[i].idStepDone = true;
+    if(users[i].id === u.id){
+      users[i] = u;
       found = true;
       break;
     }
   }
-  if(!found){
-    users.push(session);
-  }
-  save(DB_KEY, users);
+  if(!found) users.push(u);
 
-  if(typeof saveSession === 'function') saveSession(session);
-  else localStorage.setItem('ewallet_session', JSON.stringify(session));
+  try{ save(DB_KEY, users); }catch(e){}
+  localStorage.setItem('ewallet_db', JSON.stringify(users));
+  localStorage.setItem('ewallet_session', JSON.stringify({id: u.id}));
 
-  showSelfieScreen();
+  render(); 
 }
 function showCashIn(){appEl().innerHTML='<div class="card"><h2>Cash In</h2><label>Channel</label><select id="ciChannel"><option>Bank Transfer</option><option>Card</option><option>Over-the-Counter Partner</option></select><label>Amount (PHP)</label><input id="ciAmt" type="number" placeholder="0.00"><div class="muted" id="ciBreak">Fee: ₱0.00</div><div class="error" id="ciErr"></div><button class="btn" id="ciBtn" onclick="doCashIn()">Cash In</button><button class="btn-ghost" style="margin-top:12px" onclick="render()">← Back to Dashboard</button></div>';var inp=document.getElementById('ciAmt');inp.oninput=function(){var a=Math.round((parseFloat(inp.value)||0)*100),f=Math.round(a*0.005);document.getElementById('ciBreak').textContent='Fee: '+fmt(f)+' - Total credit: '+fmt(a-f);}}function doCashIn(){if(processing)return;var amt=Math.round((parseFloat(document.getElementById('ciAmt').value)||0)*100),err=document.getElementById('ciErr');if(amt<=0){err.textContent='Amount must be greater than 0';return;}var fee=Math.round(amt*0.005),net=amt-fee;processing=true;var btn=document.getElementById('ciBtn');btn.disabled=true;btn.textContent='Processing...';setTimeout(function(){users=load(DB_KEY,[]);txs=load(TX_KEY,[]);var me=null;for(var i=0;i<users.length;i++){if(users[i].id===session.id)me=users[i];}me.balance+=net;var ch=document.getElementById('ciChannel').value;var t={id:uid(),userId:me.id,ref:makeRef(),type:'Cash In',counterparty:ch,amount:net,fee:fee,net:net,status:'Completed',note:ch,createdAt:nowISO()};txs.push(t);save(TX_KEY,txs);save(DB_KEY,users);save(SESSION_KEY,me);session=me;processing=false;showReceipt(t.id);},800);}
 function showCashOut(){appEl().innerHTML='<div class="card"><h2>Cash Out</h2><label>Channel</label><select><option>Bank</option><option>Partner Outlet</option></select><label>Amount (PHP)</label><input id="coAmt" type="number" placeholder="0.00"><div class="muted">Fee: 1% - Pending then Completed</div><div class="error" id="coErr"></div><button class="btn" onclick="reviewCashOut()">Review Cash Out</button><button class="btn" style="background:#eee;color:#111;margin-top:8px" onclick="render()">Back</button></div>';}

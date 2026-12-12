@@ -138,9 +138,14 @@ function showVerify(){
   }
 
   if(step===2){
-    html += '<p class="muted">Take a selfie holding your ID. Make sure your face is clear.</p><label class="muted">Upload Selfie</label><input type="file" id="vSelfieFile" accept="image/*" class="input" onchange="previewImg(this,\'vSelfiePreview\')"><img id="vSelfiePreview" style="width:100%;border-radius:12px;display:none;margin-top:8px"><div id="authMsg" class="auth-msg"></div><div style="display:flex;gap:8px"><button class="btn-ghost" style="flex:1" onclick="backVerifyStep()">← Back</button><button class="btn" style="flex:1" onclick="saveSelfieStep()">Continue to Review →</button></div>';
-  }
-
+  html += '<h3>Step 2 - Selfie</h3>';
+  html += '<p class="muted">Take a live selfie or upload one.</p>';
+  html += '<button class="btn-ghost" style="width:100%" onclick="openSelfieCam()">📷 Open Camera</button>';
+  html += '<div id="camBox" style="display:none;margin-top:12px"><video id="camVideo" autoplay playsinline style="width:100%;border-radius:12px;background:#000"></video><button class="btn" style="width:100%;margin-top:8px" onclick="takeSelfiePhoto()">📸 Take Photo</button></div>';
+  html += '<p style="margin-top:12px" class="muted">Or upload:</p><input type="file" id="vSelfie" accept="image/*" onchange="previewSelfie(this)">';
+  html += '<img id="vSelfiePreview" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;display:none;margin-top:8px">';
+  html += '<div id="authMsg" class="auth-msg"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn-ghost" style="flex:1" onclick="backVerifyStep()">← Back</button><button class="btn" style="flex:1" onclick="saveSelfieStep()">Continue to Review →</button></div>';
+}
   if(step===3){
     var idImg = u.idImage || '';
     var selfieImg = u.selfieImage || u.selfie || '';
@@ -276,20 +281,29 @@ function previewImg(input, previewId){
   reader.readAsDataURL(file);
 }
 
-// STEP 1 -> STEP 2: Save ID, punta sa Selfie
+// ============ VERIFY - STEP 1 ID ============
+function previewId(input){
+  var file = input.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    localStorage.setItem('ewallet_temp_idImage', e.target.result);
+    var prev = document.getElementById('vIdPreview');
+    if(prev){ prev.src = e.target.result; prev.style.display = 'block'; }
+  };
+  reader.readAsDataURL(file);
+}
+
 function saveIdStep(){
   var u = currentUser();
-  if(!u){
-    alert('No user logged in. Log in ulit.');
-    return;
-  }
+  if(!u){ alert('No user logged in. Log in ulit.'); return; }
   var idTypeEl = document.getElementById('vIdType');
   var idNumEl = document.getElementById('vIdNum');
   var idType = idTypeEl ? idTypeEl.value : '';
   var idNum = idNumEl ? idNumEl.value.trim() : '';
   if(!idType || !idNum){
     var m = document.getElementById('authMsg');
-    if(m){ m.textContent = 'Please select ID type and enter ID number'; m.style.color='red'; }
+    if(m){ m.textContent = 'Please select ID type and enter ID number'; m.style.color = 'red'; }
     else alert('Please select ID type and enter ID number');
     return;
   }
@@ -297,24 +311,111 @@ function saveIdStep(){
   u.idNumber = idNum;
   u.idImage = localStorage.getItem('ewallet_temp_idImage') || u.idImage || '';
   u.verifyStep = 2;
-  // Save - kahit anong save method mo, subukan natin lahat
-  try{ save(DB_KEY, users); }catch(e){}
-  try{ localStorage.setItem('ewallet_db', JSON.stringify(users)); }catch(e){}
+  u.idStepDone = true;
+
+  // Save - update user sa DB
+  try{
+    var all = load(DB_KEY, []);
+    var found = false;
+    for(var i=0;i<all.length;i++){
+      if(all[i].id === u.id){ all[i] = u; found = true; break; }
+    }
+    if(!found) all.push(u);
+    save(DB_KEY, all);
+  }catch(e){}
   try{ localStorage.setItem('ewallet_session', JSON.stringify({id: u.id})); }catch(e){}
   console.log('saveIdStep OK, verifyStep=', u.verifyStep);
   render();
 }
-// STEP 2 -> STEP 3: Save Selfie, punta sa Review
+
+// ============ VERIFY - STEP 2 SELFIE CAMERA ============
+var selfieStream = null;
+
+function openSelfieCam(){
+  var box = document.getElementById('camBox');
+  if(box) box.style.display = 'block';
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    alert('Hindi supported yung camera sa browser mo. Mag-upload ka na lang.');
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({video:true}).then(function(stream){
+    selfieStream = stream;
+    document.getElementById('camVideo').srcObject = stream;
+  }).catch(function(){
+    alert('Hindi ma-open yung camera. Check mo kung naka-allow yung camera permission, o mag-upload ka na lang.');
+  });
+}
+
+function takeSelfiePhoto(){
+  var video = document.getElementById('camVideo');
+  if(!video || !video.videoWidth){ alert('Hintayin mo muna mag-load yung camera'); return; }
+  var canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  var data = canvas.toDataURL('image/jpeg', 0.8);
+  localStorage.setItem('ewallet_temp_selfie', data);
+  var prev = document.getElementById('vSelfiePreview');
+  if(prev){ prev.src = data; prev.style.display = 'block'; }
+  if(selfieStream){ selfieStream.getTracks().forEach(function(t){ t.stop(); }); }
+  document.getElementById('camBox').style.display = 'none';
+  alert('Selfie captured! Pindutin mo na Continue to Review.');
+}
+
+function previewSelfie(input){
+  var file = input.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    localStorage.setItem('ewallet_temp_selfie', e.target.result);
+    var prev = document.getElementById('vSelfiePreview');
+    if(prev){ prev.src = e.target.result; prev.style.display = 'block'; }
+  };
+  reader.readAsDataURL(file);
+}
+
 function saveSelfieStep(){
   var u = currentUser();
+  if(!u){ alert('Log in ulit'); return; }
+  var selfie = localStorage.getItem('ewallet_temp_selfie') || u.selfieImage || u.selfie || '';
+  if(!selfie){ alert('Mag-take ka muna ng selfie o mag-upload ka'); return; }
+  u.selfieImage = selfie;
+  u.selfie = selfie;
+  u.verifyStep = 3;
+
+  try{
+    var all = load(DB_KEY, []);
+    var found = false;
+    for(var i=0;i<all.length;i++){
+      if(all[i].id === u.id){ all[i] = u; found = true; break; }
+    }
+    if(!found) all.push(u);
+    save(DB_KEY, all);
+  }catch(e){}
+  localStorage.setItem('ewallet_session', JSON.stringify({id: u.id}));
+  render();
+}
+
+// ============ VERIFY - BACK / SUBMIT ============
+function backVerifyStep(){
+  var u = currentUser();
   if(!u) return;
-  var tempSelfie = localStorage.getItem('ewallet_temp_selfie') || '';
-  // Kahit walang selfie, pwede tumuloy para hindi ma-stuck
-  u.selfie = tempSelfie;
-  u.selfieImage = tempSelfie;
-  u.verifyStep = 3; // <-- PUNTA NA SA REVIEW
-  save(DB_KEY, users);
-  localStorage.removeItem('ewallet_temp_selfie');
+  if(u.verifyStep > 1) u.verifyStep = u.verifyStep - 1;
+  var all = load(DB_KEY, []);
+  for(var i=0;i<all.length;i++){ if(all[i].id === u.id){ all[i] = u; break; } }
+  save(DB_KEY, all);
+  render();
+}
+
+function submitVerify(){
+  var u = currentUser();
+  if(!u) return;
+  u.verifyStatus = 'Pending';
+  u.verifyStep = 4;
+  var all = load(DB_KEY, []);
+  for(var i=0;i<all.length;i++){ if(all[i].id === u.id){ all[i] = u; break; } }
+  save(DB_KEY, all);
+  localStorage.setItem('ewallet_session', JSON.stringify({id: u.id}));
   render();
 }
 

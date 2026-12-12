@@ -67,7 +67,8 @@ label{font-size:13px;font-weight:600}
 <div id="bgLogos"></div>
 <header class="topbar"><div id="topLogo"><img src="logo.png" alt="SafeHaven Logo" class="top-logo-img"> SafeHaven</div><div id="topActions" style="display:flex;gap:8px;align-items:center;margin-left:auto"></div></header>
 <main id="app"></main>
-<div id="modalRoot"></div><script>
+<div id="modalRoot"></div>
+<script>
 var DB_KEY='wallet_users',TX_KEY='wallet_txs',SESSION_KEY='wallet_session';
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));if(v===null||v===undefined)return d;return v;}catch(e){return d;}}
 function save(k,v){localStorage.setItem(k,JSON.stringify(v));}

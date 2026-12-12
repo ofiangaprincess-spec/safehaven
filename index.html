@@ -487,33 +487,40 @@ function finishSelfie(){
     if(session){
       for(var i=0;i<users.length;i++){
         if(users[i].id===session.id){
-          users[i].selfie = tempSelfie; // dito lang may pic, sa users list lang
+          users[i].selfie = tempSelfie;
           users[i].verified = true;
+          users[i].status = 'Under Review';
+          users[i].selfieDone = true;
+          users[i].idStepDone = true;
+          if(session.idType) users[i].idType = session.idType;
+          if(session.idNumber) users[i].idNumber = session.idNumber;
           break;
         }
       }
       save(DB_KEY, users);
 
-      // IMPORTANT: Sa session, wag isama yung pic! ID lang!
       var lightSession = {
         id: session.id,
         name: session.name,
         username: session.username,
         email: session.email,
-        verified: true
+        idType: session.idType || '',
+        idNumber: session.idNumber || '',
+        idStepDone: true,
+        selfieDone: true,
+        verified: true,
+        status: 'Under Review',
+        verificationDone: true
       };
       if(typeof saveSession === 'function') saveSession(lightSession);
       else localStorage.setItem('ewallet_session', JSON.stringify(lightSession));
     }
     localStorage.removeItem('ewallet_temp_selfie');
-
     if(typeof render === 'function') render();
     else location.reload();
   }catch(err){
-    console.log('finishSelfie error:', err);
-    // Kung puno pa rin, linisin natin yung temp
+    console.log(err);
     localStorage.removeItem('ewallet_temp_selfie');
-    alert('Selfie saved! Nag-reload tayo para luminis yung storage.');
     location.reload();
   }
 }

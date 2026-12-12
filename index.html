@@ -218,19 +218,94 @@ function doRegister(){function v(id){return document.getElementById(id).value.tr
 function updateProfile(){var u=currentUser();if(!u)return;var n=document.getElementById('pName').value.trim(),m=document.getElementById('pMobile').value.trim();if(!n||!m)return;u.name=n;u.mobile=m;for(var i=0;i<users.length;i++){if(users[i].id===u.id)users[i]=u;}save(DB_KEY,users);save(SESSION_KEY,u);render();alert('Profile updated');}
 function verifyAccount(){var u=currentUser();if(!u)return;u.status='Verified';for(var i=0;i<users.length;i++){if(users[i].id===u.id)users[i]=u;}save(DB_KEY,users);save(SESSION_KEY,u);render();}
 function renderDashboard(){var u=currentUser();if(!u){logout();return;}var all=[];for(var i=0;i<txs.length;i++){if(txs[i].userId===u.id)all.push(txs[i]);}all.sort(function(a,b){return b.createdAt.localeCompare(a.createdAt);});var recent=all.slice(0,5),rh=recent.length?'':'<p class="muted">No transactions yet. Try Cash In.</p>';for(var k=0;k<recent.length;k++)rh+=txRow(recent[k]);appEl().innerHTML='<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="avatar">'+esc(u.name.charAt(0).toUpperCase())+'</div><div><div style="font-weight:800">'+esc(maskName(u.name))+'</div><div class="muted">'+esc(u.username)+' - '+esc(u.id)+' - <span class="badge">'+esc(u.status)+'</span></div></div><button class="btn" style="width:auto;margin-left:auto" onclick="showProfile()">Edit Profile</button></div><div class="balance-row"><p class="muted" style="margin-top:16px">Available Balance</p><button class="eye-btn" onclick="toggleSensitive()">'+(hideSensitive ? '👁️ Show' : '🙈 Hide')+'</button></div><div class="balance">'+maskBalance(u.balance)+'</div><p class="muted">Wallet ID: '+(hideSensitive ? maskText(u.id) : esc(u.id))+' - '+esc(u.email)+'</p><button class="btn" style="background:#FEE2E2;color:#B91C1C;margin-top:12px" onclick="logout()">Log Out</button></div><div class="card"><div class="grid4"><div class="action" onclick="showSend()">Send Money</div><div class="action" onclick="showCashIn()">Cash In</div><div class="action" onclick="showCashOut()">Cash Out</div><div class="action" onclick="showReceive()">Receive / QR</div></div></div><div class="card"><div style="display:flex;justify-content:space-between"><h3 style="margin:0">Recent Activity</h3><a href="#" onclick="showHistory();return false">View All</a></div>'+rh+'</div>';}function showProfile(){var u=currentUser();appEl().innerHTML='<div class="card"><h2>Profile</h2><label>Display Name</label><input id="pName" value="'+esc(u.name)+'"><label>Mobile</label><input id="pMobile" value="'+esc(u.mobile)+'"><p>Status: <span class="badge">'+esc(u.status)+'</span> - Wallet: '+esc(u.id)+'</p><button class="btn" onclick="updateProfile()">Save Profile</button><button class="btn" style="background:#eee;color:#111;margin-top:8px" onclick="render()">Back</button><button class="btn" style="background:#eee;color:#111;margin-top:8px" onclick="verifyAccount()">Verify Account</button></div>';}
-function showVerify(){
-  var u=currentUser(); if(!u) return;
-  var step = u.verifyStep || 1;
-  var html = '<div class="card"><h2>Verify Your Account</h2><p class="muted">Complete verification to unlock Send Money & Cash Out.</p><div style="display:flex;gap:8px;margin:16px 0"><div style="flex:1;text-align:center;padding:8px;border-radius:10px;background:'+(step>=1?'#DCEEFF':'#F3F4F6')+'">1. ID</div><div style="flex:1;text-align:center;padding:8px;border-radius:10px;background:'+(step>=2?'#DCEEFF':'#F3F4F6')+'">2. Selfie</div><div style="flex:1;text-align:center;padding:8px;border-radius:10px;background:'+(step>=3?'#DCEEFF':'#F3F4F6')+'">3. Review</div></div>';
-  if(step===1){ html += '<label class="muted">Choose ID Type</label><select id="vIdType" class="input"><option value="">Select ID</option><option>National ID</option><option>Passport</option><option>Driver\'s License</option><option>Student ID</option><option>UMID</option></select><label class="muted">ID Number</label><input id="vIdNum" class="input" placeholder="Enter ID Number" value="'+esc(u.idNumber||'')+'"><label class="muted">Upload ID Photo</label><input type="file" id="vIdFile" accept="image/*" class="input" onchange="previewImg(this,\'vIdPreview\')"><img id="vIdPreview" style="width:100%;border-radius:12px;display:none;margin-top:8px"><div id="authMsg" class="auth-msg"></div><button class="btn" onclick="saveIdStep()">Continue to Selfie →</button>'; }
-  if(step===2){
-    html += '<p class="muted">Take a selfie holding your ID. Make sure your face is clear.</p><label class="muted">Upload Selfie</label><input type="file" id="vSelfieFile" accept="image/*" class="input" onchange="previewImg(this,\'vSelfiePreview\')"><img id="vSelfiePreview" style="width:100%;border-radius:12px;display:none;margin-top:8px"><div id="authMsg" class="auth-msg"></div><div style="display:flex;gap:8px"><button class="btn-ghost" style="flex:1" onclick="backVerifyStep()">← Back</button><button class="btn" style="flex:1" onclick="saveSelfieStep()">Continue to Review →</button></div>';
+// HELPER: para sa preview ng ID at Selfie
+function previewImg(input, previewId){
+  var file = input.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.createElement('canvas');
+      var maxSize = 300;
+      var w = img.width, h = img.height;
+      if(w > h){ if(w > maxSize){ h = h * maxSize / w; w = maxSize; } }
+      else { if(h > maxSize){ w = w * maxSize / h; h = maxSize; } }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      var compressed = canvas.toDataURL('image/jpeg', 0.6);
+      var preview = document.getElementById(previewId);
+      if(preview){ preview.src = compressed; preview.style.display='block'; }
+      // I-save sa temp, depende kung ID o Selfie
+      if(previewId==='vIdPreview') localStorage.setItem('ewallet_temp_idImage', compressed);
+      if(previewId==='vSelfiePreview') localStorage.setItem('ewallet_temp_selfie', compressed);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// STEP 1 -> STEP 2: Save ID, punta sa Selfie
+function saveIdStep(){
+  var u = currentUser();
+  if(!u) return;
+  var idType = document.getElementById('vIdType').value;
+  var idNum = document.getElementById('vIdNum').value.trim();
+  if(!idType || !idNum){
+    var m = document.getElementById('authMsg');
+    if(m) m.textContent = 'Please select ID type and enter ID number';
+    return;
   }
-  if(step===3){
-    html += '<p><b>ID Type:</b> '+esc(u.idType)+'</p><img src="'+u.idImage+'" style="width:100%;border-radius:12px;margin-bottom:12px"><p><b>Selfie:</b></p><img src="'+u.selfieImage+'" style="width:100%;border-radius:12px"><div id="authMsg" class="auth-msg"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn-ghost" style="flex:1" onclick="backVerifyStep()">← Back</button><button class="btn" style="flex:1" onclick="submitVerify()">Submit for Verification</button></div>';
-  }
-  html += '</div>';
-  appEl().innerHTML = html;
+  u.idType = idType;
+  u.idNumber = idNum;
+  u.idImage = localStorage.getItem('ewallet_temp_idImage') || u.idImage || '';
+  u.verifyStep = 2; // <-- ITO YUNG PINAKA-IMPORTANTE, PARA HINDI BUMALIK SA STEP 1
+  save(DB_KEY, users);
+  localStorage.setItem('ewallet_session', JSON.stringify({id: u.id}));
+  render();
+}
+
+// STEP 2 -> STEP 3: Save Selfie, punta sa Review
+function saveSelfieStep(){
+  var u = currentUser();
+  if(!u) return;
+  var tempSelfie = localStorage.getItem('ewallet_temp_selfie') || '';
+  // Kahit walang selfie, pwede tumuloy para hindi ma-stuck
+  u.selfie = tempSelfie;
+  u.selfieImage = tempSelfie;
+  u.verifyStep = 3; // <-- PUNTA NA SA REVIEW
+  save(DB_KEY, users);
+  localStorage.removeItem('ewallet_temp_selfie');
+  render();
+}
+
+// BACK BUTTON
+function backVerifyStep(){
+  var u = currentUser();
+  if(!u) return;
+  if(u.verifyStep > 1) u.verifyStep--;
+  save(DB_KEY, users);
+  render();
+}
+
+// STEP 3 -> UNDER REVIEW -> VERIFIED
+function submitVerify(){
+  var u = currentUser();
+  if(!u) return;
+  u.status = 'Under Review';
+  u.verifyStep = 3;
+  save(DB_KEY, users);
+  render();
+  // Auto-approve after 5 secs tulad ng sabi sa render() mo
+  setTimeout(function(){
+    var users2 = load(DB_KEY, []);
+    for(var i=0;i<users2.length;i++){
+      if(users2[i].id===u.id){ users2[i].status='Verified'; break; }
+    }
+    save(DB_KEY, users2);
+    render();
+  }, 5000);
 }
 function previewSelfie(e){
   var file = e.target.files[0];
@@ -437,93 +512,6 @@ function saveIdStep(){
   else localStorage.setItem('ewallet_session', JSON.stringify(session));
 
   showSelfieScreen();
-}
-
-function showSelfieScreen(){
-  var app = document.getElementById('app');
-  if(!app && typeof appEl === 'function') app = appEl();
-  if(!app) return;
-  app.innerHTML = `
-    <div style="max-width:400px;margin:0 auto;padding:20px;text-align:center">
-      <h2>📸 Take a Selfie</h2>
-      <p style="color:#666;margin:10px 0">We need your selfie to verify your identity.</p>
-      <div style="width:200px;height:200px;border-radius:50%;background:#eee;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:60px;overflow:hidden">
-        <img id="selfiePreview" style="width:100%;height:100%;object-fit:cover;display:none">
-        <span id="selfiePlaceholder">👤</span>
-      </div>
-      <input type="file" id="selfieInput" accept="image/*" capture="user" style="display:none" onchange="previewSelfie(event)">
-      <button class="btn" onclick="document.getElementById('selfieInput').click()">Take Selfie / Upload</button>
-      <p id="selfieStatus" style="font-size:12px;color:#16a34a;margin-top:8px"></p>
-      <button class="btn" id="saveSelfieBtn" style="background:#16a34a;margin-top:10px" onclick="finishSelfie()">Continue →</button>
-      <button class="btn" style="background:#eee;color:#111;margin-top:10px" onclick="finishSelfie()">Skip for Now</button>
-      <div class="error" id="selfieErr"></div>
-    </div>
-  `;
-}
-
-function previewSelfie(e){
-  var file = e.target.files[0];
-  if(!file) return;
-  var reader = new FileReader();
-  reader.onload = function(ev){
-    var img = document.getElementById('selfiePreview');
-    var ph = document.getElementById('selfiePlaceholder');
-    var btn = document.getElementById('saveSelfieBtn');
-    if(img){ img.src = ev.target.result; img.style.display='block'; }
-    if(ph) ph.style.display='none';
-    if(btn) btn.style.display='block';
-    localStorage.setItem('ewallet_temp_selfie', ev.target.result);
-  };
-  reader.readAsDataURL(file);
-}
-
-function finishSelfie(){
-  try{
-    var tempSelfie = localStorage.getItem('ewallet_temp_selfie') || '';
-    var users = load(DB_KEY, []);
-    var session = null;
-    try{ session = JSON.parse(localStorage.getItem('ewallet_session') || 'null'); }catch(e){}
-
-    if(session){
-      for(var i=0;i<users.length;i++){
-        if(users[i].id===session.id){
-          users[i].selfie = tempSelfie;
-          users[i].verified = true;
-          users[i].status = 'Under Review';
-          users[i].selfieDone = true;
-          users[i].idStepDone = true;
-          if(session.idType) users[i].idType = session.idType;
-          if(session.idNumber) users[i].idNumber = session.idNumber;
-          break;
-        }
-      }
-      save(DB_KEY, users);
-
-      var lightSession = {
-        id: session.id,
-        name: session.name,
-        username: session.username,
-        email: session.email,
-        idType: session.idType || '',
-        idNumber: session.idNumber || '',
-        idStepDone: true,
-        selfieDone: true,
-        verified: true,
-        status: 'Under Review',
-        verificationDone: true
-      };
-          if(typeof saveSession === 'function') saveSession(lightSession);
-      else localStorage.setItem('ewallet_session', JSON.stringify(lightSession));
-
-      session = lightSession;
-    }
-    localStorage.removeItem('ewallet_temp_selfie');
-    location.reload();
-  }catch(err){
-    console.log(err);
-    localStorage.removeItem('ewallet_temp_selfie');
-    location.reload();
-  }
 }
 function showCashIn(){appEl().innerHTML='<div class="card"><h2>Cash In</h2><label>Channel</label><select id="ciChannel"><option>Bank Transfer</option><option>Card</option><option>Over-the-Counter Partner</option></select><label>Amount (PHP)</label><input id="ciAmt" type="number" placeholder="0.00"><div class="muted" id="ciBreak">Fee: ₱0.00</div><div class="error" id="ciErr"></div><button class="btn" id="ciBtn" onclick="doCashIn()">Cash In</button><button class="btn-ghost" style="margin-top:12px" onclick="render()">← Back to Dashboard</button></div>';var inp=document.getElementById('ciAmt');inp.oninput=function(){var a=Math.round((parseFloat(inp.value)||0)*100),f=Math.round(a*0.005);document.getElementById('ciBreak').textContent='Fee: '+fmt(f)+' - Total credit: '+fmt(a-f);}}function doCashIn(){if(processing)return;var amt=Math.round((parseFloat(document.getElementById('ciAmt').value)||0)*100),err=document.getElementById('ciErr');if(amt<=0){err.textContent='Amount must be greater than 0';return;}var fee=Math.round(amt*0.005),net=amt-fee;processing=true;var btn=document.getElementById('ciBtn');btn.disabled=true;btn.textContent='Processing...';setTimeout(function(){users=load(DB_KEY,[]);txs=load(TX_KEY,[]);var me=null;for(var i=0;i<users.length;i++){if(users[i].id===session.id)me=users[i];}me.balance+=net;var ch=document.getElementById('ciChannel').value;var t={id:uid(),userId:me.id,ref:makeRef(),type:'Cash In',counterparty:ch,amount:net,fee:fee,net:net,status:'Completed',note:ch,createdAt:nowISO()};txs.push(t);save(TX_KEY,txs);save(DB_KEY,users);save(SESSION_KEY,me);session=me;processing=false;showReceipt(t.id);},800);}
 function showCashOut(){appEl().innerHTML='<div class="card"><h2>Cash Out</h2><label>Channel</label><select><option>Bank</option><option>Partner Outlet</option></select><label>Amount (PHP)</label><input id="coAmt" type="number" placeholder="0.00"><div class="muted">Fee: 1% - Pending then Completed</div><div class="error" id="coErr"></div><button class="btn" onclick="reviewCashOut()">Review Cash Out</button><button class="btn" style="background:#eee;color:#111;margin-top:8px" onclick="render()">Back</button></div>';}

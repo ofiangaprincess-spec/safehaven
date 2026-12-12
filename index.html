@@ -232,9 +232,20 @@ function showVerify(){
   html += '</div>';
   appEl().innerHTML = html;
 }
-function previewImg(inp,previewId){
-  var f=inp.files[0]; if(!f) return;
-  var r=new FileReader(); r.onload=function(e){var img=document.getElementById(previewId); img.src=e.target.result; img.style.display='block'; img.dataset.data=e.target.result;}; r.readAsDataURL(f);
+function previewSelfie(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = document.getElementById('selfiePreview');
+    var ph = document.getElementById('selfiePlaceholder');
+    var status = document.getElementById('selfieStatus');
+    if(img){ img.src = ev.target.result; img.style.display='block'; }
+    if(ph) ph.style.display='none';
+    if(status) status.textContent = '✅ Selfie captured! Press Continue →';
+    localStorage.setItem('ewallet_temp_selfie', ev.target.result);
+  };
+  reader.readAsDataURL(file);
 }
 function saveIdStep(){ try{ var u=currentUser(); if(!u){ alert('No user found!'); return; } var t=document.getElementById('vIdType'); var n=document.getElementById('vIdNum'); if(!t){ alert('vIdType not found!'); return; } if(!t.value){ var m=document.getElementById('authMsg'); if(m) m.textContent='Please select ID Type'; return; } u.idType=t.value; if(n) u.idNumber=n.value.trim(); var img=document.getElementById('vIdPreview'); if(img && img.src && img.src.length>100) u.idImage=img.src; u.verifyStep=2; saveUsers(); alert('Saved! Going to Step 2...'); showVerify(); }catch(e){ alert('Error: '+e.message); } }function saveSelfieStep(){ var u=currentUser(); if(!u) return; var img=document.getElementById('vSelfiePreview'); if(img && img.src && img.src.length > 100) u.selfieImage=img.src; u.verifyStep=3; saveUsers(); showVerify(); }
 function previewImg(input, previewId){ var f=input.files && input.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(e){ var img=document.getElementById(previewId); img.src=e.target.result; img.style.display='block'; }; r.readAsDataURL(f); }function saveSelfieStep(){ var u=currentUser(); if(!u) return; var img=document.getElementById('vSelfiePreview'); if(img && img.src && img.src.indexOf('http')!==0) u.selfieImage=img.src; u.verifyStep=3; saveUsers(); showVerify(); }
@@ -451,25 +462,47 @@ function previewSelfie(e){
 }
 
 function finishSelfie(){
-  var tempSelfie = localStorage.getItem('ewallet_temp_selfie') || '';
-  var users = load(DB_KEY, []);
-  var session = null;
-  try{ session = JSON.parse(localStorage.getItem('ewallet_session') || 'null'); }catch(e){}
-  if(session){
-    for(var i=0;i<users.length;i++){
-      if(users[i].id===session.id){
-        users[i].selfie = tempSelfie;
-        session.selfie = tempSelfie;
-        break;
+  console.log('finishSelfie clicked');
+  try{
+    var tempSelfie = localStorage.getItem('ewallet_temp_selfie') || '';
+    var users = load(DB_KEY, []);
+    var session = null;
+    try{ session = JSON.parse(localStorage.getItem('ewallet_session') || 'null'); }catch(e){}
+
+    if(session){
+      var found = false;
+      for(var i=0;i<users.length;i++){
+        if(users[i].id===session.id){
+          users[i].selfie = tempSelfie;
+          users[i].verified = true;
+          session.selfie = tempSelfie;
+          session.verified = true;
+          found = true;
+          break;
+        }
       }
+      if(!found){
+        session.selfie = tempSelfie;
+        session.verified = true;
+        users.push(session);
+      }
+      save(DB_KEY, users);
+      if(typeof saveSession === 'function') saveSession(session);
+      else localStorage.setItem('ewallet_session', JSON.stringify(session));
     }
-    save(DB_KEY, users);
-    if(typeof saveSession === 'function') saveSession(session);
-    else localStorage.setItem('ewallet_session', JSON.stringify(session));
+    localStorage.removeItem('ewallet_temp_selfie');
+
+    // Try render, kung ayaw, reload na lang
+    if(typeof render === 'function'){
+      render();
+    } else {
+      location.reload();
+    }
+  }catch(err){
+    console.log('finishSelfie error:', err);
+    alert('Selfie saved! Error: ' + err.message + ' - mag-reload tayo.');
+    location.reload();
   }
-  localStorage.removeItem('ewallet_temp_selfie');
-  if(typeof render === 'function') render();
-  else location.reload();
 }
 function showCashIn(){appEl().innerHTML='<div class="card"><h2>Cash In</h2><label>Channel</label><select id="ciChannel"><option>Bank Transfer</option><option>Card</option><option>Over-the-Counter Partner</option></select><label>Amount (PHP)</label><input id="ciAmt" type="number" placeholder="0.00"><div class="muted" id="ciBreak">Fee: ₱0.00</div><div class="error" id="ciErr"></div><button class="btn" id="ciBtn" onclick="doCashIn()">Cash In</button><button class="btn-ghost" style="margin-top:12px" onclick="render()">← Back to Dashboard</button></div>';var inp=document.getElementById('ciAmt');inp.oninput=function(){var a=Math.round((parseFloat(inp.value)||0)*100),f=Math.round(a*0.005);document.getElementById('ciBreak').textContent='Fee: '+fmt(f)+' - Total credit: '+fmt(a-f);}}function doCashIn(){if(processing)return;var amt=Math.round((parseFloat(document.getElementById('ciAmt').value)||0)*100),err=document.getElementById('ciErr');if(amt<=0){err.textContent='Amount must be greater than 0';return;}var fee=Math.round(amt*0.005),net=amt-fee;processing=true;var btn=document.getElementById('ciBtn');btn.disabled=true;btn.textContent='Processing...';setTimeout(function(){users=load(DB_KEY,[]);txs=load(TX_KEY,[]);var me=null;for(var i=0;i<users.length;i++){if(users[i].id===session.id)me=users[i];}me.balance+=net;var ch=document.getElementById('ciChannel').value;var t={id:uid(),userId:me.id,ref:makeRef(),type:'Cash In',counterparty:ch,amount:net,fee:fee,net:net,status:'Completed',note:ch,createdAt:nowISO()};txs.push(t);save(TX_KEY,txs);save(DB_KEY,users);save(SESSION_KEY,me);session=me;processing=false;showReceipt(t.id);},800);}
 function showCashOut(){appEl().innerHTML='<div class="card"><h2>Cash Out</h2><label>Channel</label><select><option>Bank</option><option>Partner Outlet</option></select><label>Amount (PHP)</label><input id="coAmt" type="number" placeholder="0.00"><div class="muted">Fee: 1% - Pending then Completed</div><div class="error" id="coErr"></div><button class="btn" onclick="reviewCashOut()">Review Cash Out</button><button class="btn" style="background:#eee;color:#111;margin-top:8px" onclick="render()">Back</button></div>';}

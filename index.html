@@ -259,8 +259,217 @@ function pasteQR(){
   if(toInput){ toInput.value = walletId; toInput.dispatchEvent(new Event('input')); }
   alert('QR scanned! Receiver set to: '+walletId);
 }
-function reviewSend(){var to=document.getElementById('sTo').value.trim().toLowerCase(),amtPesos=parseFloat(document.getElementById('sAmt').value),err=document.getElementById('sendErr');if(!to||isNaN(amtPesos)){err.textContent='Please enter recipient and amount';return;}var amt=Math.round(amtPesos*100);if(amt<=0){err.textContent='Amount must be greater than 0';return;}if(amt>5000000){err.textContent='Above limit of ₱50,000.00';return;}var me=currentUser();if(amt>me.balance){err.textContent='Insufficient balance';return;}users=load(DB_KEY,[]);var recip=null;for(var i=0;i<users.length;i++){if(users[i].username===to||users[i].email===to||users[i].id.toLowerCase()===to){recip=users[i];break;}}if(!recip){err.textContent='Recipient not found';return;}var fee=Math.min(1000,Math.round(amt*0.01)),total=amt+fee;if(total>me.balance){err.textContent='Insufficient balance including fee';return;}openModal('<h3>Confirm Transfer</h3><p>To: <b>'+esc(recip.name)+'</b></p><p>Amount: '+fmt(amt)+'</p><p>Fee: '+fmt(fee)+'</p><p><b>Total: '+fmt(total)+'</b></p><label>PIN</label><input id="pinInput" type="password" maxlength="6"><div class="error" id="pinErr"></div><div class="flex"><button class="btn" id="confirmBtn" onclick="confirmSend(\''+recip.id+'\','+amt+','+fee+')">Confirm</button><button class="btn" style="background:#eee;color:#111" onclick="closeModal()">Cancel</button></div>');}
-function confirmSend(rid,amt,fee){if(processing)return;var pin=document.getElementById('pinInput').value,me=currentUser();if(pin!==me.pin){document.getElementById('pinErr').textContent='Invalid PIN';return;}processing=true;var btn=document.getElementById('confirmBtn');btn.disabled=true;btn.textContent='Processing...';setTimeout(function(){users=load(DB_KEY,[]);txs=load(TX_KEY,[]);var s=null,r=null;for(var i=0;i<users.length;i++){if(users[i].id===me.id)s=users[i];if(users[i].id===rid)r=users[i];}var total=amt+fee;if(!s||!r||s.balance<total){processing=false;closeModal();alert('Transaction failed');return;}s.balance-=total;r.balance+=amt;var ref=makeRef();var t1={id:uid(),userId:s.id,ref:ref,type:'Send',counterparty:r.username,amount:-amt,fee:fee,net:-total,status:'Completed',note:'',createdAt:nowISO()};var t2={id:uid(),userId:r.id,ref:ref,type:'Receive',counterparty:s.username,amount:amt,fee:0,net:amt,status:'Completed',note:'',createdAt:nowISO()};txs.push(t1,t2);save(TX_KEY,txs);save(DB_KEY,users);var upd=null;for(var j=0;j<users.length;j++){if(users[j].id===me.id)upd=users[j];}save(SESSION_KEY,upd);session=upd;processing=false;closeModal();showReceipt(t1.id);},800);}
+function reviewSend(){
+  var to = document.getElementById('sTo').value.trim().toLowerCase();
+  var amtPesos = parseFloat(document.getElementById('sAmt').value);
+  var err = document.getElementById('sendErr');
+  if(!to || isNaN(amtPesos)){ err.textContent='Please enter recipient and amount'; return; }
+  var amt = Math.round(amtPesos*100);
+  if(amt<=0){ err.textContent='Amount must be greater than 0'; return; }
+  if(amt>5000000){ err.textContent='Above limit of ₱50,000.00'; return; }
+  var me = currentUser();
+  if(!me){ err.textContent='Please login again'; return; }
+  if(amt>me.balance){ err.textContent='Insufficient balance'; return; }
+
+  var users = load(DB_KEY,[]);
+  var recip=null;
+  for(var i=0;i<users.length;i++){
+    if(users[i].username===to || users[i].email===to || users[i].id.toLowerCase()===to){ recip=users[i]; break; }
+  }
+  if(!recip){ err.textContent='Recipient not found'; return; }
+  if(recip.id===me.id){ err.textContent='Cannot send to yourself'; return; }
+
+  var fee = Math.min(1000, Math.round(amt*0.01));
+  var total = amt + fee;
+  if(total>me.balance){ err.textContent='Insufficient balance including fee'; return; }
+
+  openModal('<h3>Confirm Transfer</h3><p>To: <b>'+esc(recip.name)+'</b> ('+esc(recip.username)+')</p><p>Amount: '+fmt(amt)+'</p><p>Fee: '+fmt(fee)+'</p><p><b>Total: '+fmt(total)+'</b></p><label>PIN</label><input id="pinInput" type="password" maxlength="6" placeholder="Enter 4-digit PIN"><div class="error" id="pinErr"></div><div class="flex"><button class="btn" id="confirmBtn" onclick="confirmSend(\''+recip.id+'\','+amt+','+fee+')">Confirm</button><button class="btn" style="background:#eee;color:#111" onclick="closeModal()">Cancel</button></div>');
+}
+function confirmSend(recipId, amt, fee){
+  var btn = document.getElementById('confirmBtn');
+  if(btn && btn.disabled) return;
+  var pinErr = document.getElementById('pinErr');
+  var pinInput = document.getElementById('pinInput');
+  var pin = pinInput ? pinInput.value.trim() : '';
+  var me = currentUser();
+  if(!me) return;
+
+  // Kung wala pang PIN, set muna
+  if(!me.pin){
+    if(pin.length < 4){ if(pinErr) pinErr.textContent='Set your 4-digit PIN first (e.g. 1234)'; return; }
+    me.pin = pin;
+    var all0 = load(DB_KEY, []);
+    for(var i=0;i<all0.length;i++){ if(all0[i].id===me.id){ all0[i].pin = pin; break; } }
+    save(DB_KEY, all0);
+    if(pinErr){ pinErr.style.color='green'; pinErr.textContent='PIN saved! Press Confirm again to send.'; }
+    if(pinInput) pinInput.value='';
+    return;
+  }
+
+  if(pin !== me.pin){ if(pinErr) pinErr.textContent='Incorrect PIN'; return; }
+  if(pinErr) pinErr.textContent='';
+
+  if(btn){ btn.disabled = true; btn.textContent='Sending...'; }
+
+  setTimeout(function(){
+    var users = load(DB_KEY, []);
+    var senderIdx = -1, recipIdx = -1;
+    for(var i=0;i<users.length;i++){
+      if(users[i].id===me.id) senderIdx=i;
+      if(users[i].id===recipId) recipIdx=i;
+    }
+    if(senderIdx===-1 || recipIdx===-1){
+      if(pinErr) pinErr.textContent='User not found. Please login again.';
+      if(btn){ btn.disabled=false; btn.textContent='Confirm'; }
+      return;
+    }
+    var total = amt + fee;
+    if(total > users[senderIdx].balance){
+      if(pinErr) pinErr.textContent='Insufficient balance including fee';
+      if(btn){ btn.disabled=false; btn.textContent='Confirm'; }
+      return;
+    }
+
+    users[senderIdx].balance = users[senderIdx].balance - total;
+    users[recipIdx].balance = (users[recipIdx].balance || 0) + amt;
+
+    var now = new Date().toISOString();
+    var ref = 'TX' + Date.now();
+    if(!users[senderIdx].txs) users[senderIdx].txs=[];
+    if(!users[recipIdx].txs) users[recipIdx].txs=[];
+
+    users[senderIdx].txs.unshift({ id: ref, type:'Send', counterparty: users[recipIdx].name, amount: -amt, fee: fee, net: -total, status:'Completed', date: now });
+    users[recipIdx].txs.unshift({ id: ref, type:'Receive', counterparty: users[senderIdx].name, amount: amt, fee:0, net: amt, status:'Completed', date: now });
+
+    save(DB_KEY, users);
+    if(typeof saveSession === 'function') saveSession(users[senderIdx]);
+
+    closeModal();
+    openModal('<h3>✅ Send Successful!</h3><p>To: <b>'+esc(users[recipIdx].name)+'</b></p><p>Amount: '+fmt(amt)+'</p><p>Fee: '+fmt(fee)+'</p><p>Total: '+fmt(total)+'</p><p>Ref: '+ref+'</p><div class="flex"><button class="btn" onclick="closeModal();render();">Back to Dashboard</button></div>');
+    if(typeof moneyShower === 'function') moneyShower();
+  }, 800);
+}
+function saveUsers(users){ save(DB_KEY, users); }
+function loadUsers(){ return load(DB_KEY, []); }
+
+function saveIdStep(){
+  var idTypeEl = document.getElementById('idType') || document.getElementById('regIdType') || document.getElementById('idSelect');
+  var idNumEl = document.getElementById('idNumber') || document.getElementById('regIdNumber') || document.getElementById('idNum');
+  var idType = idTypeEl ? idTypeEl.value.trim() : 'ID';
+  var idNumber = idNumEl ? idNumEl.value.trim() : '';
+
+  var err = document.getElementById('idErr') || document.getElementById('regErr');
+
+  if(idNumEl && !idNumber){
+    if(err) err.textContent = 'Please enter your ID number first';
+    else alert('Please enter your ID number first');
+    return;
+  }
+
+  var session = null;
+  try{ session = JSON.parse(localStorage.getItem('ewallet_session') || 'null'); }catch(e){}
+  if(!session){
+    var nameEl = document.getElementById('regName');
+    var userEl = document.getElementById('regUser');
+    var emailEl = document.getElementById('regEmail');
+    var passEl = document.getElementById('regPass');
+    session = {
+      id: 'U' + Date.now(),
+      name: nameEl ? nameEl.value.trim() : 'New User',
+      username: userEl ? userEl.value.trim().toLowerCase() : '',
+      email: emailEl ? emailEl.value.trim().toLowerCase() : '',
+      password: passEl ? passEl.value : '',
+      balance: 0,
+      txs: [],
+      pin: '',
+      selfie: ''
+    };
+  }
+
+  session.idType = idType;
+  session.idNumber = idNumber;
+  session.idStepDone = true;
+
+  var users = load(DB_KEY, []);
+  var found = false;
+  for(var i=0;i<users.length;i++){
+    if(users[i].id===session.id){
+      users[i].idType = idType;
+      users[i].idNumber = idNumber;
+      users[i].idStepDone = true;
+      found = true;
+      break;
+    }
+  }
+  if(!found){
+    users.push(session);
+  }
+  save(DB_KEY, users);
+
+  if(typeof saveSession === 'function') saveSession(session);
+  else localStorage.setItem('ewallet_session', JSON.stringify(session));
+
+  showSelfieScreen();
+}
+
+function showSelfieScreen(){
+  var app = document.getElementById('app');
+  if(!app && typeof appEl === 'function') app = appEl();
+  if(!app) return;
+  app.innerHTML = `
+    <div style="max-width:400px;margin:0 auto;padding:20px;text-align:center">
+      <h2>📸 Take a Selfie</h2>
+      <p style="color:#666;margin:10px 0">We need your selfie to verify your identity.</p>
+      <div style="width:200px;height:200px;border-radius:50%;background:#eee;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:60px;overflow:hidden">
+        <img id="selfiePreview" style="width:100%;height:100%;object-fit:cover;display:none">
+        <span id="selfiePlaceholder">👤</span>
+      </div>
+      <input type="file" id="selfieInput" accept="image/*" capture="user" style="display:none" onchange="previewSelfie(event)">
+      <button class="btn" onclick="document.getElementById('selfieInput').click()">Take Selfie / Upload</button>
+      <button class="btn" style="background:#eee;color:#111;margin-top:10px" onclick="finishSelfie()">Skip for Now</button>
+      <button class="btn" id="saveSelfieBtn" style="background:#16a34a;margin-top:10px;display:none" onclick="finishSelfie()">Continue</button>
+      <div class="error" id="selfieErr"></div>
+    </div>
+  `;
+}
+
+function previewSelfie(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = document.getElementById('selfiePreview');
+    var ph = document.getElementById('selfiePlaceholder');
+    var btn = document.getElementById('saveSelfieBtn');
+    if(img){ img.src = ev.target.result; img.style.display='block'; }
+    if(ph) ph.style.display='none';
+    if(btn) btn.style.display='block';
+    localStorage.setItem('ewallet_temp_selfie', ev.target.result);
+  };
+  reader.readAsDataURL(file);
+}
+
+function finishSelfie(){
+  var tempSelfie = localStorage.getItem('ewallet_temp_selfie') || '';
+  var users = load(DB_KEY, []);
+  var session = null;
+  try{ session = JSON.parse(localStorage.getItem('ewallet_session') || 'null'); }catch(e){}
+  if(session){
+    for(var i=0;i<users.length;i++){
+      if(users[i].id===session.id){
+        users[i].selfie = tempSelfie;
+        session.selfie = tempSelfie;
+        break;
+      }
+    }
+    save(DB_KEY, users);
+    if(typeof saveSession === 'function') saveSession(session);
+    else localStorage.setItem('ewallet_session', JSON.stringify(session));
+  }
+  localStorage.removeItem('ewallet_temp_selfie');
+  if(typeof render === 'function') render();
+  else location.reload();
+}
 function showCashIn(){appEl().innerHTML='<div class="card"><h2>Cash In</h2><label>Channel</label><select id="ciChannel"><option>Bank Transfer</option><option>Card</option><option>Over-the-Counter Partner</option></select><label>Amount (PHP)</label><input id="ciAmt" type="number" placeholder="0.00"><div class="muted" id="ciBreak">Fee: ₱0.00</div><div class="error" id="ciErr"></div><button class="btn" id="ciBtn" onclick="doCashIn()">Cash In</button><button class="btn-ghost" style="margin-top:12px" onclick="render()">← Back to Dashboard</button></div>';var inp=document.getElementById('ciAmt');inp.oninput=function(){var a=Math.round((parseFloat(inp.value)||0)*100),f=Math.round(a*0.005);document.getElementById('ciBreak').textContent='Fee: '+fmt(f)+' - Total credit: '+fmt(a-f);}}function doCashIn(){if(processing)return;var amt=Math.round((parseFloat(document.getElementById('ciAmt').value)||0)*100),err=document.getElementById('ciErr');if(amt<=0){err.textContent='Amount must be greater than 0';return;}var fee=Math.round(amt*0.005),net=amt-fee;processing=true;var btn=document.getElementById('ciBtn');btn.disabled=true;btn.textContent='Processing...';setTimeout(function(){users=load(DB_KEY,[]);txs=load(TX_KEY,[]);var me=null;for(var i=0;i<users.length;i++){if(users[i].id===session.id)me=users[i];}me.balance+=net;var ch=document.getElementById('ciChannel').value;var t={id:uid(),userId:me.id,ref:makeRef(),type:'Cash In',counterparty:ch,amount:net,fee:fee,net:net,status:'Completed',note:ch,createdAt:nowISO()};txs.push(t);save(TX_KEY,txs);save(DB_KEY,users);save(SESSION_KEY,me);session=me;processing=false;showReceipt(t.id);},800);}
 function showCashOut(){appEl().innerHTML='<div class="card"><h2>Cash Out</h2><label>Channel</label><select><option>Bank</option><option>Partner Outlet</option></select><label>Amount (PHP)</label><input id="coAmt" type="number" placeholder="0.00"><div class="muted">Fee: 1% - Pending then Completed</div><div class="error" id="coErr"></div><button class="btn" onclick="reviewCashOut()">Review Cash Out</button><button class="btn" style="background:#eee;color:#111;margin-top:8px" onclick="render()">Back</button></div>';}
 function reviewCashOut(){var amt=Math.round((parseFloat(document.getElementById('coAmt').value)||0)*100),err=document.getElementById('coErr');if(amt<=0){err.textContent='Amount must be greater than 0';return;}var me=currentUser();if(amt>me.balance){err.textContent='Insufficient balance';return;}var fee=Math.round(amt*0.01),total=amt+fee;if(total>me.balance){err.textContent='Insufficient balance including fee';return;}openModal('<h3>Confirm Cash Out</h3><p>Amount: '+fmt(amt)+'</p><p>Fee: '+fmt(fee)+'</p><p><b>Total: '+fmt(total)+'</b></p><label>PIN</label><input id="pinInput" type="password" maxlength="6"><div class="error" id="pinErr"></div><div class="flex"><button class="btn" id="confirmBtn" onclick="confirmCashOut('+amt+','+fee+')">Confirm</button><button class="btn" style="background:#eee;color:#111" onclick="closeModal()">Cancel</button></div>');}

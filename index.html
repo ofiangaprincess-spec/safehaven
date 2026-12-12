@@ -237,13 +237,29 @@ function previewSelfie(e){
   if(!file) return;
   var reader = new FileReader();
   reader.onload = function(ev){
-    var img = document.getElementById('selfiePreview');
-    var ph = document.getElementById('selfiePlaceholder');
-    var status = document.getElementById('selfieStatus');
-    if(img){ img.src = ev.target.result; img.style.display='block'; }
-    if(ph) ph.style.display='none';
-    if(status) status.textContent = '✅ Selfie captured! Press Continue →';
-    localStorage.setItem('ewallet_temp_selfie', ev.target.result);
+    var img = new Image();
+    img.onload = function(){
+      // I-compress: max 300px lang, JPEG 0.6 quality
+      var canvas = document.createElement('canvas');
+      var maxSize = 300;
+      var w = img.width, h = img.height;
+      if(w > h){ if(w > maxSize){ h = h * maxSize / w; w = maxSize; } }
+      else { if(h > maxSize){ w = w * maxSize / h; h = maxSize; } }
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      var compressed = canvas.toDataURL('image/jpeg', 0.6); // dati 3MB, ngayon ~30KB na lang!
+
+      var preview = document.getElementById('selfiePreview');
+      var ph = document.getElementById('selfiePlaceholder');
+      var status = document.getElementById('selfieStatus');
+      if(preview){ preview.src = compressed; preview.style.display='block'; }
+      if(ph) ph.style.display='none';
+      if(status) status.textContent = '✅ Selfie captured! Press Continue →';
+      localStorage.setItem('ewallet_temp_selfie', compressed);
+    };
+    img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
 }
@@ -462,7 +478,6 @@ function previewSelfie(e){
 }
 
 function finishSelfie(){
-  console.log('finishSelfie clicked');
   try{
     var tempSelfie = localStorage.getItem('ewallet_temp_selfie') || '';
     var users = load(DB_KEY, []);
@@ -470,37 +485,35 @@ function finishSelfie(){
     try{ session = JSON.parse(localStorage.getItem('ewallet_session') || 'null'); }catch(e){}
 
     if(session){
-      var found = false;
       for(var i=0;i<users.length;i++){
         if(users[i].id===session.id){
-          users[i].selfie = tempSelfie;
+          users[i].selfie = tempSelfie; // dito lang may pic, sa users list lang
           users[i].verified = true;
-          session.selfie = tempSelfie;
-          session.verified = true;
-          found = true;
           break;
         }
       }
-      if(!found){
-        session.selfie = tempSelfie;
-        session.verified = true;
-        users.push(session);
-      }
       save(DB_KEY, users);
-      if(typeof saveSession === 'function') saveSession(session);
-      else localStorage.setItem('ewallet_session', JSON.stringify(session));
+
+      // IMPORTANT: Sa session, wag isama yung pic! ID lang!
+      var lightSession = {
+        id: session.id,
+        name: session.name,
+        username: session.username,
+        email: session.email,
+        verified: true
+      };
+      if(typeof saveSession === 'function') saveSession(lightSession);
+      else localStorage.setItem('ewallet_session', JSON.stringify(lightSession));
     }
     localStorage.removeItem('ewallet_temp_selfie');
 
-    // Try render, kung ayaw, reload na lang
-    if(typeof render === 'function'){
-      render();
-    } else {
-      location.reload();
-    }
+    if(typeof render === 'function') render();
+    else location.reload();
   }catch(err){
     console.log('finishSelfie error:', err);
-    alert('Selfie saved! Error: ' + err.message + ' - mag-reload tayo.');
+    // Kung puno pa rin, linisin natin yung temp
+    localStorage.removeItem('ewallet_temp_selfie');
+    alert('Selfie saved! Nag-reload tayo para luminis yung storage.');
     location.reload();
   }
 }
